@@ -1,0 +1,77 @@
+{
+  "common": {
+    "appTitle": "HARDWARE_WEATHER // ZIMABLADE",
+    "loading": "LOADING...",
+    "na": "N/A",
+    "save": "[SAVE]",
+    "saved": "SAVED",
+    "error": "ERROR",
+    "statusOnline": "SSE: LIVE",
+    "statusOffline": "SSE: DISCONNECTED",
+    "shortcutsHint": "KEYS: [1-4] TABS | [T] THEME"
+  },
+  "nav": {
+    "live": "LIVE",
+    "history": "HISTORY",
+    "storage": "STORAGE",
+    "settings": "SETTINGS"
+  },
+  "live": {
+    "cpu": "CPU LOAD",
+    "ram": "MEMORY",
+    "network": "NETWORK I/O",
+    "power": "POWER USAGE",
+    "temp": "CPU TEMP",
+    "uptime": "UPTIME",
+    "rx": "RX",
+    "tx": "TX",
+    "topCpu": "TOP 3 PROCESSES // CPU",
+    "topRam": "TOP 3 PROCESSES // RAM",
+    "topNet": "TOP 3 PROCESSES // NET",
+    "pid": "PID",
+    "name": "PROCESS",
+    "value": "USAGE",
+    "noProcs": "NO PROCESS DATA"
+  },
+  "history": {
+    "range1h": "1H",
+    "range6h": "6H",
+    "range24h": "24H",
+    "range7d": "7D",
+    "range30d": "30D",
+    "cpuTotal": "CPU TOTAL & IOWAIT (%)",
+    "cpuLoad": "LOAD AVERAGE (1M / 5M / 15M)",
+    "cpuFreq": "CPU FREQUENCY (MHZ)",
+    "ramUsage": "RAM USED & FREE (MB)",
+    "temperature": "TEMPERATURE (C)",
+    "networkTraffic": "NETWORK RX / TX (KB/S)",
+    "powerUsage": "POWER USAGE (W)",
+    "noData": "NO HISTORICAL SAMPLES YET"
+  },
+  "storage": {
+    "disksTitle": "FILESYSTEMS",
+    "smartTitle": "S.M.A.R.T. HEALTH",
+    "mount": "MOUNT",
+    "used": "USED",
+    "free": "FREE",
+    "total": "TOTAL",
+    "device": "DEVICE",
+    "model": "MODEL",
+    "status": "STATUS",
+    "temp": "TEMP",
+    "noDisks": "NO FILESYSTEM DATA",
+    "noSmart": "NO S.M.A.R.T. DEVICES DETECTED"
+  },
+  "settings": {
+    "title": "SYSTEM SETTINGS",
+    "retentionDays": "RETENTION (DAYS)",
+    "retentionHint": "Samples older than this window are pruned hourly.",
+    "themeLabel": "UI THEME",
+    "themeCrt": "CRT GREEN PHOSPHOR",
+    "themeWin98": "WINDOWS 98 CLASSIC",
+    "langLabel": "LANGUAGE",
+    "langEn": "ENGLISH",
+    "langIt": "ITALIANO",
+    "showSmartLabel": "SHOW S.M.A.R.T. HEALTH SECTION"
+  }
+}

@@ -1,0 +1,21 @@
+[data-theme="win98"] {
+  --theme-bg: #008080;
+  --theme-surface: #c0c0c0;
+  --theme-panel: #dfdfdf;
+  --theme-fg: #000000;
+  --theme-muted: #555555;
+  --theme-border: #808080;
+  --theme-accent: #000080;
+  --theme-danger: #b00020;
+  --theme-success: #006400;
+  --theme-font-mono: 'Courier New', 'Lucida Console', monospace;
+  --theme-font-ui: 'MS Sans Serif', 'Tahoma', 'Segoe UI', sans-serif;
+  --theme-titlebar-bg: linear-gradient(90deg, #000080, #1084d0);
+  --theme-titlebar-fg: #ffffff;
+  --theme-bevel-light: #ffffff;
+  --theme-bevel-dark: #404040;
+  --theme-scanline: 0;
+  --theme-chart-1: #000080;
+  --theme-chart-2: #b00020;
+  --theme-chart-3: #008080;
+}

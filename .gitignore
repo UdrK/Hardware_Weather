@@ -1,0 +1,9 @@
+data/
+*.db
+*.db-wal
+*.db-shm
+/hardware-weather
+/hardware-weather.exe
+web/node_modules/
+web/dist/
+web/tsconfig.tsbuildinfo

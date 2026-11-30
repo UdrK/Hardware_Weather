@@ -1,0 +1,70 @@
+services:
+  hardware-weather:
+    image: hardware-weather:latest
+    build: .
+    container_name: hardware-weather
+    restart: unless-stopped
+    pid: host
+    network_mode: host
+    cap_add:
+      - NET_RAW
+      - NET_ADMIN
+      - SYS_RAWIO
+    environment:
+      PORT: "8100"
+      DB_PATH: "/data/hardware-weather.db"
+      RETENTION_DAYS: "30"
+      HOST_PROC: "/host/proc"
+      HOST_SYS: "/host/sys"
+    volumes:
+      - ./data:/data
+      - /proc:/host/proc:ro
+      - /sys:/host/sys:ro
+      - /dev:/dev:ro
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:8100/api/health || exit 1"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+    x-casaos:
+      architectures:
+        - amd64
+        - arm64
+      main: hardware-weather
+      author: costa
+      category: Utilities
+      hostname: ""
+      icon: ""
+      index: /
+      port_map: "8100"
+      scheme: http
+      tagline:
+        en_us: Minimalist retro hardware monitor with SQLite retention
+      title:
+        en_us: HardwareWeather
+      envs:
+        - container: PORT
+          description:
+            en_us: HTTP listening port
+        - container: RETENTION_DAYS
+          description:
+            en_us: Default sample retention window in days
+      volumes:
+        - container: /data
+          description:
+            en_us: SQLite database directory
+
+x-casaos:
+  architectures:
+    - amd64
+    - arm64
+  main: hardware-weather
+  author: costa
+  category: Utilities
+  port_map: "8100"
+  scheme: http
+  title:
+    en_us: HardwareWeather
+  tagline:
+    en_us: Minimalist retro hardware monitor with SQLite retention

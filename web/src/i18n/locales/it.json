@@ -1,0 +1,77 @@
+{
+  "common": {
+    "appTitle": "HARDWARE_WEATHER // ZIMABLADE",
+    "loading": "CARICAMENTO...",
+    "na": "N/D",
+    "save": "[SALVA]",
+    "saved": "SALVATO",
+    "error": "ERRORE",
+    "statusOnline": "SSE: LIVE",
+    "statusOffline": "SSE: DISCONNESSO",
+    "shortcutsHint": "TASTI: [1-4] TAB | [T] TEMA"
+  },
+  "nav": {
+    "live": "LIVE",
+    "history": "STORICO",
+    "storage": "STORAGE",
+    "settings": "IMPOSTAZIONI"
+  },
+  "live": {
+    "cpu": "CARICO CPU",
+    "ram": "MEMORIA RAM",
+    "network": "RETE I/O",
+    "power": "CONSUMO",
+    "temp": "TEMP CPU",
+    "uptime": "UPTIME",
+    "rx": "RX",
+    "tx": "TX",
+    "topCpu": "TOP 3 PROCESSI // CPU",
+    "topRam": "TOP 3 PROCESSI // RAM",
+    "topNet": "TOP 3 PROCESSI // RETE",
+    "pid": "PID",
+    "name": "PROCESSO",
+    "value": "USO",
+    "noProcs": "NESSUN DATO PROCESSI"
+  },
+  "history": {
+    "range1h": "1H",
+    "range6h": "6H",
+    "range24h": "24H",
+    "range7d": "7G",
+    "range30d": "30G",
+    "cpuTotal": "CPU TOTALE & IOWAIT (%)",
+    "cpuLoad": "LOAD AVERAGE (1M / 5M / 15M)",
+    "cpuFreq": "FREQUENZA CPU (MHZ)",
+    "ramUsage": "RAM USATA & LIBERA (MB)",
+    "temperature": "TEMPERATURA (C)",
+    "networkTraffic": "TRAFFICO RETE RX / TX (KB/S)",
+    "powerUsage": "CONSUMO ENERGETICO (W)",
+    "noData": "NESSUN CAMPIONE STORICO DISPONIBILE"
+  },
+  "storage": {
+    "disksTitle": "FILESYSTEM",
+    "smartTitle": "SALUTE S.M.A.R.T.",
+    "mount": "MOUNT",
+    "used": "USATO",
+    "free": "LIBERO",
+    "total": "TOTALE",
+    "device": "DISPOSITIVO",
+    "model": "MODELLO",
+    "status": "STATO",
+    "temp": "TEMP",
+    "noDisks": "NESSUN DATO FILESYSTEM",
+    "noSmart": "NESSUN DISCO S.M.A.R.T. RILEVATO"
+  },
+  "settings": {
+    "title": "IMPOSTAZIONI DI SISTEMA",
+    "retentionDays": "RETENTION (GIORNI)",
+    "retentionHint": "I campioni piu vecchi vengono eliminati ogni ora.",
+    "themeLabel": "TEMA UI",
+    "themeCrt": "CRT FOSFORI VERDI",
+    "themeWin98": "WINDOWS 98 CLASSICO",
+    "langLabel": "LINGUA",
+    "langEn": "ENGLISH",
+    "langIt": "ITALIANO",
+    "showSmartLabel": "MOSTRA SEZIONE SALUTE S.M.A.R.T."
+  }
+}
