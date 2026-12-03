@@ -1,22 +1,18 @@
-import React, { useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
+import { CrtScanlines, useHotkeys, useTheme, type ThemeName } from '@udrk/retro-ui';
 import { fetchSettings, LiveSnapshot, Settings } from './api/client';
+import { FooterBar } from './components/FooterBar';
+import { Header } from './components/Header';
+import { HelpModal } from './components/HelpModal';
+import { TopNav, type TabId } from './components/TopNav';
 import { HistoryCharts } from './features/HistoryCharts';
 import { LiveDashboard } from './features/LiveDashboard';
 import { SettingsView } from './features/SettingsView';
 import { StorageSmart } from './features/StorageSmart';
 import { I18nProvider, useI18n } from './i18n';
-import {
-  RetroStatusBar,
-  RetroTabs,
-  RetroTheme,
-  RetroWindow,
-  TabItem,
-  ThemeProvider,
-  useTheme,
-} from './retro-ui';
-import './App.css';
 
-type TabId = 'live' | 'history' | 'storage' | 'settings';
+const THEME_STORAGE_KEY = 'hw_weather_theme';
+const CRT_STORAGE_KEY = 'hw_weather_crt_mode';
 
 const DEFAULT_SETTINGS: Settings = {
   retention_days: 30,
@@ -26,19 +22,29 @@ const DEFAULT_SETTINGS: Settings = {
 };
 
 const Shell: React.FC = () => {
-  const { t, setLang } = useI18n();
-  const { theme, setTheme } = useTheme();
+  const { setLang } = useI18n();
+  const { theme, setTheme, availableThemes } = useTheme({
+    storageKey: THEME_STORAGE_KEY,
+    defaultTheme: 'cyan',
+  });
+
   const [tab, setTab] = useState<TabId>('live');
   const [settings, setSettings] = useState<Settings>(DEFAULT_SETTINGS);
   const [liveSnap, setLiveSnap] = useState<LiveSnapshot | null>(null);
   const [sseOnline, setSseOnline] = useState(false);
+  const [crtMode, setCrtMode] = useState(
+    () => localStorage.getItem(CRT_STORAGE_KEY) === 'true',
+  );
+  const [showHelpModal, setShowHelpModal] = useState(false);
 
   useEffect(() => {
     fetchSettings()
       .then((cfg) => {
         setSettings(cfg);
-        setTheme(cfg.theme);
         setLang(cfg.language);
+        if (!localStorage.getItem(THEME_STORAGE_KEY)) {
+          setTheme(cfg.theme === 'win98' ? 'win98' : 'cyan');
+        }
       })
       .catch(() => {});
   }, [setTheme, setLang]);
@@ -66,54 +72,86 @@ const Shell: React.FC = () => {
     };
   }, [tab]);
 
-  // Keyboard shortcuts: 1-4 switch tabs, T toggles CRT <-> Win98.
+  const toggleCrt = useCallback(() => {
+    setCrtMode((prev) => {
+      const next = !prev;
+      localStorage.setItem(CRT_STORAGE_KEY, String(next));
+      return next;
+    });
+  }, []);
+
+  const cycleTheme = useCallback(() => {
+    const idx = availableThemes.findIndex((item) => item.id === theme);
+    const next: ThemeName = availableThemes[(idx + 1) % availableThemes.length].id;
+    setTheme(next);
+  }, [availableThemes, theme, setTheme]);
+
   useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
-      const tag = (e.target as HTMLElement | null)?.tagName;
-      if (tag === 'INPUT' || tag === 'SELECT' || tag === 'TEXTAREA') return;
-      if (e.key === '1') setTab('live');
-      else if (e.key === '2') setTab('history');
-      else if (e.key === '3') setTab('storage');
-      else if (e.key === '4') setTab('settings');
-      else if (e.key === 't' || e.key === 'T') {
-        const next: RetroTheme = theme === 'crt' ? 'win98' : 'crt';
-        setTheme(next);
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape' && showHelpModal) {
+        setShowHelpModal(false);
       }
     };
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-  }, [theme, setTheme]);
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [showHelpModal]);
 
-  const tabs: TabItem[] = [
-    { id: 'live', label: t('nav.live'), shortcut: '1' },
-    { id: 'history', label: t('nav.history'), shortcut: '2' },
-    { id: 'storage', label: t('nav.storage'), shortcut: '3' },
-    { id: 'settings', label: t('nav.settings'), shortcut: '4' },
-  ];
+  useHotkeys([
+    { key: 'F1', handler: () => setShowHelpModal((v) => !v) },
+    { key: '?', handler: () => setShowHelpModal((v) => !v) },
+    { key: 'F2', handler: () => setTab('live') },
+    { key: '1', handler: () => setTab('live') },
+    { key: 'F3', handler: () => setTab('history') },
+    { key: '2', handler: () => setTab('history') },
+    { key: 'F4', handler: () => setTab('storage') },
+    { key: '3', handler: () => setTab('storage') },
+    { key: 'F5', handler: () => setTab('settings') },
+    { key: '4', handler: () => setTab('settings') },
+    { key: 'c', handler: toggleCrt },
+    { key: 't', handler: cycleTheme },
+  ]);
 
   return (
-    <RetroWindow
-      title={t('common.appTitle')}
-      rightSlot={<span>{sseOnline ? t('common.statusOnline') : t('common.statusOffline')}</span>}
-    >
-      <RetroTabs tabs={tabs} activeId={tab} onSelect={(id) => setTab(id as TabId)} />
+    <div className="hw-shell">
+      <CrtScanlines enabled={crtMode} />
+
+      <Header
+        sseOnline={sseOnline}
+        onOpenHelp={() => setShowHelpModal(true)}
+      />
+
+      <TopNav
+        activeTab={tab}
+        sseOnline={sseOnline}
+        onSelectTab={setTab}
+      />
+
       <main className="hw-main">
-        {tab === 'live' && <LiveDashboard snap={liveSnap} />}
+        {tab === 'live' && <LiveDashboard snap={liveSnap} sseOnline={sseOnline} />}
         {tab === 'history' && <HistoryCharts />}
         {tab === 'storage' && <StorageSmart showSmart={settings.show_smart} />}
         {tab === 'settings' && <SettingsView settings={settings} onUpdated={setSettings} />}
       </main>
-      <RetroStatusBar left={t('common.shortcutsHint')} right={`THEME: ${theme.toUpperCase()}`} />
-    </RetroWindow>
+
+      <FooterBar
+        activeTab={tab}
+        crtMode={crtMode}
+        theme={theme}
+        onSelectTab={setTab}
+        onOpenHelp={() => setShowHelpModal(true)}
+        onToggleCrt={toggleCrt}
+        onCycleTheme={cycleTheme}
+      />
+
+      <HelpModal open={showHelpModal} onClose={() => setShowHelpModal(false)} />
+    </div>
   );
 };
 
 export const App: React.FC = () => (
-  <ThemeProvider initialTheme="crt">
-    <I18nProvider initialLang="en">
-      <Shell />
-    </I18nProvider>
-  </ThemeProvider>
+  <I18nProvider initialLang="en">
+    <Shell />
+  </I18nProvider>
 );
 
 export default App;

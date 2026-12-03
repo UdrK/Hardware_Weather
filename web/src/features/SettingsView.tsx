@@ -1,14 +1,17 @@
 import React, { useState } from 'react';
+import { TuiButton, TuiInput, TuiPanel, TuiWindow, useTheme, type ThemeName } from '@udrk/retro-ui';
 import { saveSettings, Settings } from '../api/client';
 import { Language, useI18n } from '../i18n';
-import { RetroButton, RetroPanel, RetroTheme, useTheme } from '../retro-ui';
 
 export const SettingsView: React.FC<{
   settings: Settings;
   onUpdated: (s: Settings) => void;
 }> = ({ settings, onUpdated }) => {
   const { t, setLang } = useI18n();
-  const { setTheme } = useTheme();
+  const { theme, setTheme, availableThemes } = useTheme({
+    storageKey: 'hw_weather_theme',
+    defaultTheme: 'cyan',
+  });
   const [retention, setRetention] = useState(String(settings.retention_days));
   const [status, setStatus] = useState<{ ok: boolean; text: string } | null>(null);
 
@@ -16,12 +19,21 @@ export const SettingsView: React.FC<{
     const next: Settings = { ...settings, ...patch };
     try {
       const saved = await saveSettings(next);
-      setTheme(saved.theme);
       setLang(saved.language);
       onUpdated(saved);
       setStatus({ ok: true, text: t('common.saved') });
     } catch {
       setStatus({ ok: false, text: t('common.error') });
+    }
+  };
+
+  const handleSelectTheme = (nextTheme: ThemeName) => {
+    setTheme(nextTheme);
+    const backendTheme: Settings['theme'] = nextTheme === 'win98' ? 'win98' : 'crt';
+    if (settings.theme !== backendTheme) {
+      void persist({ theme: backendTheme });
+    } else {
+      setStatus({ ok: true, text: t('common.saved') });
     }
   };
 
@@ -34,90 +46,95 @@ export const SettingsView: React.FC<{
     }
   };
 
-  const themes: { id: RetroTheme; label: string }[] = [
-    { id: 'crt', label: t('settings.themeCrt') },
-    { id: 'win98', label: t('settings.themeWin98') },
-  ];
-
   const langs: { id: Language; label: string }[] = [
     { id: 'en', label: t('settings.langEn') },
     { id: 'it', label: t('settings.langIt') },
   ];
 
   return (
-    <div className="hw-settings">
-      {status && (
-        <div className={`hw-settings-status ${status.ok ? '' : 'error'}`}>
-          &gt;&gt; {status.text}
-        </div>
-      )}
+    <TuiWindow title={t('settings.title')} badge="NODE: LOCALHOST" hotkey="F5">
+      <div className="hw-settings">
+        {status && (
+          <div className={`hw-settings-status ${status.ok ? '' : 'error'}`}>
+            &gt;&gt; {status.text}
+          </div>
+        )}
 
-      <RetroPanel title={`┌──[ 1. ${t('settings.themeLabel')} ]`}>
-        <div className="hw-btn-row">
-          {themes.map((th) => (
-            <RetroButton
-              key={th.id}
-              active={settings.theme === th.id}
-              onClick={() => void persist({ theme: th.id })}
+        <TuiPanel title={`┌──[ 1. ${t('settings.themeLabel')} ]`}>
+          <div className="hw-theme-grid">
+            {availableThemes.map((th) => {
+              const active = theme === th.id;
+              return (
+                <button
+                  key={th.id}
+                  type="button"
+                  onClick={() => handleSelectTheme(th.id)}
+                  className={`hw-theme-card ${active ? 'is-active' : ''}`}
+                >
+                  <div className="hw-theme-card-head">
+                    <span>[{th.tag}]</span>
+                    {active && <span className="hw-theme-on">● ON</span>}
+                  </div>
+                  <span className="hw-theme-card-name">{th.name}</span>
+                </button>
+              );
+            })}
+          </div>
+        </TuiPanel>
+
+        <TuiPanel title={`┌──[ 2. ${t('settings.langLabel')} ]`}>
+          <div className="hw-btn-row">
+            {langs.map((l) => (
+              <TuiButton
+                key={l.id}
+                variant={settings.language === l.id ? 'accent' : 'default'}
+                onClick={() => void persist({ language: l.id })}
+              >
+                [{l.label}]
+              </TuiButton>
+            ))}
+          </div>
+        </TuiPanel>
+
+        <TuiPanel title={`┌──[ 3. ${t('settings.retentionDays')} ]`}>
+          <div className="hw-btn-row" style={{ alignItems: 'center' }}>
+            <TuiInput
+              prompt=">"
+              type="number"
+              inputMode="numeric"
+              min={1}
+              max={3650}
+              value={retention}
+              onChange={(e) => setRetention(e.target.value)}
+              onBlur={commitRetention}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter') {
+                  e.currentTarget.blur();
+                }
+              }}
+              wrapperClassName="hw-input-num"
+            />
+            <small className="hw-muted">{t('settings.retentionHint')}</small>
+          </div>
+        </TuiPanel>
+
+        <TuiPanel title={`┌──[ 4. ${t('settings.showSmartLabel')} ]`}>
+          <div className="hw-btn-row">
+            <TuiButton
+              variant={settings.show_smart ? 'accent' : 'default'}
+              onClick={() => void persist({ show_smart: true })}
             >
-              {th.label} {settings.theme === th.id ? '● ON' : ''}
-            </RetroButton>
-          ))}
-        </div>
-      </RetroPanel>
-
-      <RetroPanel title={`┌──[ 2. ${t('settings.langLabel')} ]`}>
-        <div className="hw-btn-row">
-          {langs.map((l) => (
-            <RetroButton
-              key={l.id}
-              active={settings.language === l.id}
-              onClick={() => void persist({ language: l.id })}
+              ON {settings.show_smart ? '●' : ''}
+            </TuiButton>
+            <TuiButton
+              variant={!settings.show_smart ? 'accent' : 'default'}
+              onClick={() => void persist({ show_smart: false })}
             >
-              {l.label} {settings.language === l.id ? '● ON' : ''}
-            </RetroButton>
-          ))}
-        </div>
-      </RetroPanel>
-
-      <RetroPanel title={`┌──[ 3. ${t('settings.retentionDays')} ]`}>
-        <div className="hw-btn-row" style={{ alignItems: 'center' }}>
-          <input
-            className="retro-input"
-            type="number"
-            inputMode="numeric"
-            min={1}
-            max={3650}
-            value={retention}
-            onChange={(e) => setRetention(e.target.value)}
-            onBlur={commitRetention}
-            onKeyDown={(e) => {
-              if (e.key === 'Enter') {
-                e.currentTarget.blur();
-              }
-            }}
-            style={{ width: 96 }}
-          />
-          <small className="retro-muted">{t('settings.retentionHint')}</small>
-        </div>
-      </RetroPanel>
-
-      <RetroPanel title={`┌──[ 4. ${t('settings.showSmartLabel')} ]`}>
-        <div className="hw-btn-row">
-          <RetroButton
-            active={settings.show_smart}
-            onClick={() => void persist({ show_smart: true })}
-          >
-            ON {settings.show_smart ? '●' : ''}
-          </RetroButton>
-          <RetroButton
-            active={!settings.show_smart}
-            onClick={() => void persist({ show_smart: false })}
-          >
-            OFF {!settings.show_smart ? '●' : ''}
-          </RetroButton>
-        </div>
-      </RetroPanel>
-    </div>
+              OFF {!settings.show_smart ? '●' : ''}
+            </TuiButton>
+          </div>
+        </TuiPanel>
+      </div>
+    </TuiWindow>
   );
 };

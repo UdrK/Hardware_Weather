@@ -7,14 +7,38 @@
     "saved": "SAVED",
     "error": "ERROR",
     "statusOnline": "SSE: LIVE",
-    "statusOffline": "SSE: DISCONNECTED",
-    "shortcutsHint": "KEYS: [1-4] TABS | [T] THEME"
+    "statusOffline": "SSE: IDLE",
+    "shortcutsHint": "KEYS: [1-4] TABS | [C] CRT | [T] THEME"
+  },
+  "header": {
+    "menu": "Menu",
+    "help": "HELP [F1]"
   },
   "nav": {
+    "sysStatus": "SYS: TELEMETRY",
+    "term": "TERM: VT-BBS // LOCALHOST",
+    "navHeader": "[ NAVIGATION ]",
     "live": "LIVE",
     "history": "HISTORY",
     "storage": "STORAGE",
     "settings": "SETTINGS"
+  },
+  "footer": {
+    "help": "HELP",
+    "crt": "CRT",
+    "theme": "THEME"
+  },
+  "help": {
+    "title": "KEYBOARD SHORTCUTS & TUI GUIDE",
+    "closeBtn": "[ESC] CLOSE",
+    "showHelp": "Show this help dialog",
+    "live": "Live Telemetry Dashboard",
+    "history": "Historical Metrics & Charts",
+    "storage": "Disks & S.M.A.R.T. Health",
+    "settings": "System Configuration",
+    "toggleCrt": "Toggle CRT scanlines",
+    "cycleTheme": "Cycle UI theme",
+    "close": "Close dialogs / menu"
   },
   "live": {
     "cpu": "CPU LOAD",

@@ -30,30 +30,56 @@ func NewDiskCollector(paths HostPaths) *DiskCollector {
 
 func (d *DiskCollector) Name() string { return "disk" }
 
-func (d *DiskCollector) Collect(_ context.Context, now int64) ([]storage.Sample, error) {
-	b, err := os.ReadFile(filepath.Join(d.paths.Proc, "mounts"))
-	if err != nil {
-		return nil, err
+func resolveStatfsPath(mountPoint string) string {
+	if mountPoint == "/" {
+		if _, err := os.Stat("/host/root"); err == nil {
+			return "/host/root"
+		}
+		return "/"
 	}
-	seen := make(map[string]bool)
+	hostPath := filepath.Join("/host", mountPoint)
+	if _, err := os.Stat(hostPath); err == nil {
+		return hostPath
+	}
+	return mountPoint
+}
+
+func (d *DiskCollector) Collect(_ context.Context, now int64) ([]storage.Sample, error) {
+	// Prefer PID 1 mounts (host mount namespace when pid: host is set).
+	b, err := os.ReadFile(filepath.Join(d.paths.Proc, "1", "mounts"))
+	if err != nil {
+		b, err = os.ReadFile(filepath.Join(d.paths.Proc, "mounts"))
+		if err != nil {
+			return nil, err
+		}
+	}
+	seenMount := make(map[string]bool)
+	seenDev := make(map[string]bool)
 	var out []storage.Sample
 	for _, line := range strings.Split(string(b), "\n") {
 		fields := strings.Fields(line)
 		if len(fields) < 3 {
 			continue
 		}
+		device := fields[0]
 		mountPoint := fields[1]
 		fsType := fields[2]
-		if !allowedFSTypes[fsType] || seen[mountPoint] {
+		if !allowedFSTypes[fsType] || seenMount[mountPoint] {
+			continue
+		}
+		if strings.HasPrefix(device, "/dev/") && seenDev[device] {
 			continue
 		}
 		if strings.HasPrefix(mountPoint, "/var/lib/docker") || strings.HasPrefix(mountPoint, "/snap") {
 			continue
 		}
-		seen[mountPoint] = true
+		seenMount[mountPoint] = true
+		if strings.HasPrefix(device, "/dev/") {
+			seenDev[device] = true
+		}
 
 		var st syscall.Statfs_t
-		if err := syscall.Statfs(mountPoint, &st); err != nil || st.Blocks == 0 {
+		if err := syscall.Statfs(resolveStatfsPath(mountPoint), &st); err != nil || st.Blocks == 0 {
 			continue
 		}
 		total := float64(st.Blocks) * float64(st.Bsize)

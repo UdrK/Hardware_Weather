@@ -1,7 +1,7 @@
 import React, { useEffect, useRef } from 'react';
+import { useTheme } from '@udrk/retro-ui';
 import uPlot from 'uplot';
 import 'uplot/dist/uPlot.min.css';
-import { useTheme } from '../retro-ui';
 
 export interface ChartSeries {
   label: string;
@@ -15,19 +15,20 @@ export const RetroChart: React.FC<{
   height?: number;
 }> = ({ timestamps, series, height = 180 }) => {
   const hostRef = useRef<HTMLDivElement | null>(null);
-  const { theme } = useTheme();
+  const { theme } = useTheme({ storageKey: 'hw_weather_theme', defaultTheme: 'cyan' });
 
   useEffect(() => {
     const el = hostRef.current;
     if (!el || timestamps.length === 0) return;
 
     const styles = getComputedStyle(document.documentElement);
-    const fg = styles.getPropertyValue('--theme-fg').trim() || '#39ff6a';
-    const border = styles.getPropertyValue('--theme-border').trim() || '#1e6b31';
-    const c1 = styles.getPropertyValue('--theme-chart-1').trim() || '#39ff6a';
-    const c2 = styles.getPropertyValue('--theme-chart-2').trim() || '#ffb000';
-    const c3 = styles.getPropertyValue('--theme-chart-3').trim() || '#00e5ff';
-    const palette = [c1, c2, c3, '#ff4d4d', '#c084fc'];
+    const fg = styles.getPropertyValue('--theme-fg').trim() || '#d4d4d4';
+    const border = styles.getPropertyValue('--theme-border-dim').trim() || '#224466';
+    const c1 = styles.getPropertyValue('--theme-accent').trim() || '#00ffff';
+    const c2 = styles.getPropertyValue('--theme-highlight').trim() || '#ffff00';
+    const c3 = styles.getPropertyValue('--theme-success').trim() || '#00ff66';
+    const c4 = styles.getPropertyValue('--theme-danger').trim() || '#ff3366';
+    const palette = [c1, c2, c3, c4, '#c084fc'];
 
     const fmtTime = (_: uPlot, v: number | null) =>
       v == null ? '--' : new Date(v * 1000).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });

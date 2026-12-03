@@ -7,14 +7,38 @@
     "saved": "SALVATO",
     "error": "ERRORE",
     "statusOnline": "SSE: LIVE",
-    "statusOffline": "SSE: DISCONNESSO",
-    "shortcutsHint": "TASTI: [1-4] TAB | [T] TEMA"
+    "statusOffline": "SSE: IDLE",
+    "shortcutsHint": "TASTI: [1-4] TAB | [C] CRT | [T] TEMA"
+  },
+  "header": {
+    "menu": "Menu",
+    "help": "AIUTO [F1]"
   },
   "nav": {
+    "sysStatus": "SYS: TELEMETRIA",
+    "term": "TERM: VT-BBS // LOCALHOST",
+    "navHeader": "[ NAVIGAZIONE ]",
     "live": "LIVE",
     "history": "STORICO",
     "storage": "STORAGE",
     "settings": "IMPOSTAZIONI"
+  },
+  "footer": {
+    "help": "AIUTO",
+    "crt": "CRT",
+    "theme": "TEMA"
+  },
+  "help": {
+    "title": "SCORCIATOIE TASTIERA & GUIDA TUI",
+    "closeBtn": "[ESC] CHIUDI",
+    "showHelp": "Mostra questa guida",
+    "live": "Dashboard Telemetria Live",
+    "history": "Metriche Storiche & Grafici",
+    "storage": "Dischi & Salute S.M.A.R.T.",
+    "settings": "Configurazione di Sistema",
+    "toggleCrt": "Attiva/disattiva scanline CRT",
+    "cycleTheme": "Cambia tema UI",
+    "close": "Chiudi finestre / menu"
   },
   "live": {
     "cpu": "CARICO CPU",

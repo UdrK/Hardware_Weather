@@ -1,7 +1,9 @@
 import React, { useEffect, useState } from 'react';
+import { TuiBadge, TuiPanel, TuiWindow } from '@udrk/retro-ui';
 import { fetchStorage, StorageResponse } from '../api/client';
+import { RetroProgressBar } from '../components/RetroProgressBar';
+import { RetroTable } from '../components/RetroTable';
 import { useI18n } from '../i18n';
-import { RetroPanel, RetroProgress, RetroTable } from '../retro-ui';
 import { formatBytes } from '../utils/format';
 
 export const StorageSmart: React.FC<{ showSmart: boolean }> = ({ showSmart }) => {
@@ -12,8 +14,16 @@ export const StorageSmart: React.FC<{ showSmart: boolean }> = ({ showSmart }) =>
     fetchStorage().then(setData).catch(() => setData({ disks: [], smart: [] }));
   }, []);
 
+  const badge = showSmart ? 'S.M.A.R.T.: ON' : 'DISKS';
+
   if (!data) {
-    return <RetroPanel>{t('common.loading')}</RetroPanel>;
+    return (
+      <TuiWindow title={t('nav.storage')} badge={badge} hotkey="F4">
+        <TuiPanel>
+          <span className="hw-muted">&gt; {t('common.loading')}</span>
+        </TuiPanel>
+      </TuiWindow>
+    );
   }
 
   const mounts = new Map<string, { used: number; free: number }>();
@@ -32,40 +42,40 @@ export const StorageSmart: React.FC<{ showSmart: boolean }> = ({ showSmart }) =>
       formatBytes(info.used),
       formatBytes(info.free),
       formatBytes(total),
-      <div key={mount} style={{ minWidth: 100 }}>
-        <RetroProgress value={pct} />
-      </div>,
+      <RetroProgressBar key={mount} value={pct} width={12} />,
     ];
   });
 
   const smartRows = data.smart.map((d) => [
     d.device,
     d.model || t('common.na'),
-    <span key={d.device} className={d.status === 'PASSED' ? 'retro-badge-ok' : 'retro-badge-danger'}>
+    <TuiBadge key={d.device} variant={d.status === 'PASSED' ? 'success' : 'danger'}>
       {d.status}
-    </span>,
+    </TuiBadge>,
     d.temp_c !== undefined ? `${d.temp_c.toFixed(0)} C` : t('common.na'),
   ]);
 
   return (
-    <div className="hw-stack">
-      <RetroPanel title={t('storage.disksTitle')}>
-        <RetroTable
-          headers={[t('storage.mount'), t('storage.used'), t('storage.free'), t('storage.total'), '%']}
-          rows={diskRows}
-          emptyText={t('storage.noDisks')}
-        />
-      </RetroPanel>
-
-      {showSmart && (
-        <RetroPanel title={t('storage.smartTitle')}>
+    <TuiWindow title={t('nav.storage')} badge={badge} hotkey="F4">
+      <div className="hw-stack">
+        <TuiPanel title={t('storage.disksTitle')}>
           <RetroTable
-            headers={[t('storage.device'), t('storage.model'), t('storage.status'), t('storage.temp')]}
-            rows={smartRows}
-            emptyText={t('storage.noSmart')}
+            headers={[t('storage.mount'), t('storage.used'), t('storage.free'), t('storage.total'), '%']}
+            rows={diskRows}
+            emptyText={t('storage.noDisks')}
           />
-        </RetroPanel>
-      )}
-    </div>
+        </TuiPanel>
+
+        {showSmart && (
+          <TuiPanel title={t('storage.smartTitle')}>
+            <RetroTable
+              headers={[t('storage.device'), t('storage.model'), t('storage.status'), t('storage.temp')]}
+              rows={smartRows}
+              emptyText={t('storage.noSmart')}
+            />
+          </TuiPanel>
+        )}
+      </div>
+    </TuiWindow>
   );
 };

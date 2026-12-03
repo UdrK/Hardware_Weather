@@ -1,10 +1,11 @@
 import React, { useEffect, useState } from 'react';
+import { TuiPanel, TuiTabs, TuiWindow, type TuiTabOption } from '@udrk/retro-ui';
 import { fetchHistory, Sample } from '../api/client';
 import { useI18n } from '../i18n';
-import { RetroButton, RetroPanel } from '../retro-ui';
 import { ChartSeries, RetroChart } from './RetroChart';
 
 const RANGES = ['1h', '6h', '24h', '7d', '30d'] as const;
+type RangeId = (typeof RANGES)[number];
 
 const METRIC_LIST = [
   'cpu.total',
@@ -52,7 +53,7 @@ function buildAligned(samples: Sample[], specs: { metric: string; label?: string
 
 export const HistoryCharts: React.FC = () => {
   const { t } = useI18n();
-  const [range, setRange] = useState<string>('1h');
+  const [range, setRange] = useState<RangeId>('1h');
   const [samples, setSamples] = useState<Sample[]>([]);
   const [loading, setLoading] = useState(true);
 
@@ -70,6 +71,11 @@ export const HistoryCharts: React.FC = () => {
       active = false;
     };
   }, [range]);
+
+  const rangeOptions: TuiTabOption<RangeId>[] = RANGES.map((r) => ({
+    id: r,
+    label: t(`history.range${r}`),
+  }));
 
   const charts = [
     {
@@ -122,30 +128,28 @@ export const HistoryCharts: React.FC = () => {
   ];
 
   return (
-    <div>
+    <TuiWindow title={t('nav.history')} badge={`RANGE: ${t(`history.range${range}`)}`} hotkey="F3">
       <div className="hw-toolbar">
-        {RANGES.map((r) => (
-          <RetroButton key={r} active={range === r} onClick={() => setRange(r)}>
-            {t(`history.range${r}`)}
-          </RetroButton>
-        ))}
+        <TuiTabs options={rangeOptions} value={range} onChange={setRange} />
       </div>
 
       {loading ? (
-        <RetroPanel>{t('common.loading')}</RetroPanel>
+        <TuiPanel>
+          <span className="hw-muted">&gt; {t('common.loading')}</span>
+        </TuiPanel>
       ) : (
         <div className="hw-grid-2">
           {charts.map((ch) => (
-            <RetroPanel key={ch.title} title={ch.title}>
+            <TuiPanel key={ch.title} title={ch.title}>
               {ch.data.timestamps.length === 0 ? (
-                <div className="retro-muted">{t('history.noData')}</div>
+                <div className="hw-muted">{t('history.noData')}</div>
               ) : (
                 <RetroChart timestamps={ch.data.timestamps} series={ch.data.series} />
               )}
-            </RetroPanel>
+            </TuiPanel>
           ))}
         </div>
       )}
-    </div>
+    </TuiWindow>
   );
 };
