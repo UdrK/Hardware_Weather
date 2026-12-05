@@ -21,7 +21,7 @@ flowchart LR
     end
 
     subgraph Frontend["React Retro UI (Static Bundle)"]
-        RetroUI["retro-ui (CRT / Win98 Tokens & Components)"]
+        RetroUI["@udrk/retro-ui (Themes & Primitives)"]
         I18n["i18n (en / it)"]
         Views["Live / History (uPlot) / Storage / Settings"]
     end
@@ -45,13 +45,13 @@ flowchart LR
 - `internal/collector/`: Modular host metric collectors (`cpu`, `ram`, `temp`, `net`, `power`, `system`, `storage`, `live`).
 - `internal/storage/`: SQLite WAL persistence, schema migrations, query helpers, and retention pruner.
 - `internal/server/`: HTTP REST API, SSE live broadcaster, and `go:embed` static asset handler.
-- `web/src/retro-ui/`: Domain-agnostic retro component library and `--theme-*` CSS themes (`crt`, `win98`).
+- `web/src/api/`: Typed REST/SSE client (`client.ts`).
+- `web/src/components/`: App-specific UI components built on `@udrk/retro-ui` (`Header`, `TopNav`, `FooterBar`, `HelpModal`, `RetroProgressBar`).
 - `web/src/i18n/`: Nested JSON localization dictionaries (`en.json`, `it.json`).
 - `web/src/features/`: HardwareWeather UI views (`LiveDashboard`, `HistoryCharts`, `StorageSmart`, `SettingsView`).
 
 ## Extension Points
 
 1. **Adding a Metric Collector:** Implement `collector.Collector` (`Name()`, `Collect()`) in `internal/collector/` and register it in `internal/collector/registry.go`.
-2. **Adding a UI Theme:** Create a new `[data-theme="<name>"]` stylesheet defining the canonical `--theme-*` tokens in `web/src/retro-ui/themes/` and register it in `ThemeProvider`.
-3. **Extracting `retro-ui`:** `web/src/retro-ui/` has zero imports from `web/src/features/` and exposes its public API via `web/src/retro-ui/index.ts`.
-4. **Adding a Language:** Add `web/src/i18n/locales/<lang>.json` following the `en.json` nested schema and register it in `web/src/i18n/index.ts`.
+2. **Adding a UI Theme or Shared Primitive:** Shared retro themes (`--theme-*` tokens) and base components are provided by `@udrk/retro-ui`; extend them there for cross-project reuse.
+3. **Adding a Language:** Add `web/src/i18n/locales/<lang>.json` following the `en.json` nested schema and register it in `web/src/i18n/index.tsx`.
