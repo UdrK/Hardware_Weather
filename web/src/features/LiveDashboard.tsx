@@ -1,8 +1,7 @@
 import React from 'react';
-import { TuiPanel, TuiWindow } from '@udrk/retro-ui';
+import { TuiPanel, TuiTable, TuiWindow } from '@udrk/retro-ui';
 import { LiveSnapshot, ProcessStat } from '../api/client';
 import { RetroProgressBar } from '../components/RetroProgressBar';
-import { RetroTable } from '../components/RetroTable';
 import { useI18n } from '../i18n';
 import { formatBytes, formatRate, formatUptime } from '../utils/format';
 
@@ -65,7 +64,7 @@ export const LiveDashboard: React.FC<{ snap: LiveSnapshot | null; sseOnline?: bo
         </TuiPanel>
 
         <TuiPanel title={t('live.topCpu')}>
-          <RetroTable
+          <TuiTable
             headers={[t('live.pid'), t('live.name'), t('live.value')]}
             rows={renderProcRows(snap.top_cpu, (v) => `${v.toFixed(1)}%`)}
             emptyText={t('live.noProcs')}
@@ -73,7 +72,7 @@ export const LiveDashboard: React.FC<{ snap: LiveSnapshot | null; sseOnline?: bo
         </TuiPanel>
 
         <TuiPanel title={t('live.topRam')}>
-          <RetroTable
+          <TuiTable
             headers={[t('live.pid'), t('live.name'), t('live.value')]}
             rows={renderProcRows(snap.top_ram, formatBytes)}
             emptyText={t('live.noProcs')}
@@ -81,7 +80,7 @@ export const LiveDashboard: React.FC<{ snap: LiveSnapshot | null; sseOnline?: bo
         </TuiPanel>
 
         <TuiPanel title={t('live.topNet')}>
-          <RetroTable
+          <TuiTable
             headers={[t('live.pid'), t('live.name'), t('live.value')]}
             rows={renderProcRows(snap.top_net, formatRate)}
             emptyText={t('live.noProcs')}

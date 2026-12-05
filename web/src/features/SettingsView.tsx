@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { TuiButton, TuiInput, TuiPanel, TuiWindow, useTheme, type ThemeName } from '@udrk/retro-ui';
+import { TuiButton, TuiInput, TuiPanel, TuiThemeSelector, TuiWindow, useTheme, type ThemeName } from '@udrk/retro-ui';
 import { saveSettings, Settings } from '../api/client';
 import { Language, useI18n } from '../i18n';
 
@@ -8,7 +8,7 @@ export const SettingsView: React.FC<{
   onUpdated: (s: Settings) => void;
 }> = ({ settings, onUpdated }) => {
   const { t, setLang } = useI18n();
-  const { theme, setTheme, availableThemes } = useTheme({
+  const { theme, setTheme } = useTheme({
     storageKey: 'hw_weather_theme',
     defaultTheme: 'cyan',
   });
@@ -61,25 +61,7 @@ export const SettingsView: React.FC<{
         )}
 
         <TuiPanel title={`┌──[ 1. ${t('settings.themeLabel')} ]`}>
-          <div className="hw-theme-grid">
-            {availableThemes.map((th) => {
-              const active = theme === th.id;
-              return (
-                <button
-                  key={th.id}
-                  type="button"
-                  onClick={() => handleSelectTheme(th.id)}
-                  className={`hw-theme-card ${active ? 'is-active' : ''}`}
-                >
-                  <div className="hw-theme-card-head">
-                    <span>[{th.tag}]</span>
-                    {active && <span className="hw-theme-on">● ON</span>}
-                  </div>
-                  <span className="hw-theme-card-name">{th.name}</span>
-                </button>
-              );
-            })}
-          </div>
+          <TuiThemeSelector value={theme} onChange={handleSelectTheme} />
         </TuiPanel>
 
         <TuiPanel title={`┌──[ 2. ${t('settings.langLabel')} ]`}>
