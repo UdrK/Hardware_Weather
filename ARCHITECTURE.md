@@ -1,6 +1,6 @@
-# HardwareWeather — Architecture
+# NodePulse — Architecture
 
-`HardwareWeather` is a single-binary, self-hosted hardware monitor designed for low-power Linux hosts (such as ZimaBlade). It collects host metrics, stores time-series data in a local SQLite database with configurable retention, and serves an embedded React retro Web UI.
+`NodePulse` is a single-binary, self-hosted hardware monitor designed for low-power Linux hosts (such as ZimaBlade). It collects host metrics, stores time-series data in a local SQLite database with configurable retention, and serves an embedded React retro Web UI.
 
 ## System Overview
 
@@ -41,14 +41,14 @@ flowchart LR
 
 ## Directory Structure
 
-- `cmd/hardware-weather/`: Application entrypoint, configuration, and scheduler wiring.
+- `cmd/node-pulse/`: Application entrypoint, configuration, and scheduler wiring.
 - `internal/collector/`: Modular host metric collectors (`cpu`, `ram`, `temp`, `net`, `power`, `system`, `storage`, `live`).
 - `internal/storage/`: SQLite WAL persistence, schema migrations, query helpers, and retention pruner.
 - `internal/server/`: HTTP REST API, SSE live broadcaster, and `go:embed` static asset handler.
 - `web/src/api/`: Typed REST/SSE client (`client.ts`).
 - `web/src/components/`: App-specific UI components built on `@udrk/retro-ui` (`Header`, `TopNav`, `FooterBar`, `HelpModal`, `RetroProgressBar`).
 - `web/src/i18n/`: Nested JSON localization dictionaries (`en.json`, `it.json`).
-- `web/src/features/`: HardwareWeather UI views (`LiveDashboard`, `HistoryCharts`, `StorageSmart`, `SettingsView`).
+- `web/src/features/`: NodePulse UI views (`LiveDashboard`, `HistoryCharts`, `StorageSmart`, `SettingsView`).
 
 ## Extension Points
 

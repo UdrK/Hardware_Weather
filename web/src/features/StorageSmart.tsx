@@ -1,7 +1,6 @@
 import React, { useEffect, useState } from 'react';
-import { TuiBadge, TuiPanel, TuiTable, TuiWindow } from '@udrk/retro-ui';
+import { TuiBadge, TuiPanel, TuiProgressBar, TuiTable, TuiWindow } from '@udrk/retro-ui';
 import { fetchStorage, StorageResponse } from '../api/client';
-import { RetroProgressBar } from '../components/RetroProgressBar';
 import { useI18n } from '../i18n';
 import { formatBytes } from '../utils/format';
 
@@ -33,17 +32,25 @@ export const StorageSmart: React.FC<{ showSmart: boolean }> = ({ showSmart }) =>
     mounts.set(s.label, cur);
   }
 
-  const diskRows = Array.from(mounts.entries()).map(([mount, info]) => {
+  const diskItems = Array.from(mounts.entries()).map(([mount, info]) => {
     const total = info.used + info.free;
     const pct = total > 0 ? (info.used / total) * 100 : 0;
-    return [
+    return {
       mount,
-      formatBytes(info.used),
-      formatBytes(info.free),
-      formatBytes(total),
-      <RetroProgressBar key={mount} value={pct} width={12} />,
-    ];
+      used: formatBytes(info.used),
+      free: formatBytes(info.free),
+      total: formatBytes(total),
+      pct,
+    };
   });
+
+  const diskRows = diskItems.map((item) => [
+    item.mount,
+    item.used,
+    item.free,
+    item.total,
+    <TuiProgressBar key={item.mount} value={item.pct} width={12} />,
+  ]);
 
   const smartRows = data.smart.map((d) => [
     d.device,
@@ -58,11 +65,54 @@ export const StorageSmart: React.FC<{ showSmart: boolean }> = ({ showSmart }) =>
     <TuiWindow title={t('nav.storage')} badge={badge} hotkey="F4">
       <div className="hw-stack">
         <TuiPanel title={t('storage.disksTitle')}>
-          <TuiTable
-            headers={[t('storage.mount'), t('storage.used'), t('storage.free'), t('storage.total'), '%']}
-            rows={diskRows}
-            emptyText={t('storage.noDisks')}
-          />
+          <div className="hw-storage-desktop">
+            <TuiTable
+              headers={[t('storage.mount'), t('storage.used'), t('storage.free'), t('storage.total'), '%']}
+              rows={diskRows}
+              emptyText={t('storage.noDisks')}
+            />
+          </div>
+          <div className="hw-storage-mobile">
+            <div className="tui-table-wrap">
+              <table className="tui-table hw-storage-mobile-table">
+                <thead>
+                  <tr>
+                    <th>{t('storage.mount')}</th>
+                    <th>{t('storage.used')}</th>
+                    <th>{t('storage.free')}</th>
+                    <th>{t('storage.total')}</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {diskItems.length === 0 ? (
+                    <tr className="tui-table-empty-row">
+                      <td colSpan={4} className="tui-table-empty">
+                        {t('storage.noDisks')}
+                      </td>
+                    </tr>
+                  ) : (
+                    diskItems.map((item) => (
+                      <React.Fragment key={item.mount}>
+                        <tr className="hw-storage-row-main">
+                          <td>{item.mount}</td>
+                          <td>{item.used}</td>
+                          <td>{item.free}</td>
+                          <td>{item.total}</td>
+                        </tr>
+                        <tr className="hw-storage-row-bar">
+                          <td colSpan={4}>
+                            <div className="hw-storage-bar-cell">
+                              <TuiProgressBar value={item.pct} width={16} />
+                            </div>
+                          </td>
+                        </tr>
+                      </React.Fragment>
+                    ))
+                  )}
+                </tbody>
+              </table>
+            </div>
+          </div>
         </TuiPanel>
 
         {showSmart && (

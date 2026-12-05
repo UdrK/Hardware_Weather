@@ -8,10 +8,10 @@ import (
 	"strings"
 	"time"
 
-	"hardware-weather/internal/storage"
+	"node-pulse/internal/storage"
 )
 
-// Server serves the HardwareWeather REST API, SSE stream, and embedded SPA.
+// Server serves the NodePulse REST API, SSE stream, and embedded SPA.
 type Server struct {
 	store       storage.Store
 	broadcaster *Broadcaster

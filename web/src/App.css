@@ -248,14 +248,19 @@ body,
 
 .hw-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr));
   gap: 12px;
 }
 
 .hw-grid-2 {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(380px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(380px, 100%), 1fr));
   gap: 12px;
+}
+
+.hw-grid > *,
+.hw-grid-2 > * {
+  min-width: 0;
 }
 
 .hw-stack {
@@ -368,7 +373,9 @@ body,
 /* Charts */
 .hw-chart {
   width: 100%;
+  min-width: 0;
   min-height: 180px;
+  overflow: hidden;
 }
 
 .hw-chart .u-legend {
@@ -417,4 +424,109 @@ body,
 .hw-pbar-cell.is-filled {
   background-color: var(--theme-accent);
   opacity: 1;
+}
+
+/* Responsive Storage Table */
+.hw-storage-mobile {
+  display: none;
+}
+
+@media (max-width: 767px) {
+  .hw-storage-desktop {
+    display: none;
+  }
+
+  .hw-storage-mobile {
+    display: block;
+  }
+
+  .hw-storage-mobile-table {
+    font-size: 11px;
+  }
+
+  .hw-storage-mobile-table th,
+  .hw-storage-mobile-table td {
+    padding: 4px 4px;
+  }
+
+  .hw-storage-mobile-table td:first-child {
+    word-break: break-word;
+  }
+
+  .hw-storage-row-main td {
+    border-bottom: none;
+    padding-bottom: 2px;
+  }
+
+  .hw-storage-row-bar td {
+    padding-top: 0;
+    padding-bottom: 6px;
+  }
+
+  .hw-storage-bar-cell {
+    display: flex;
+    justify-content: flex-end;
+    width: 100%;
+  }
+}
+
+/* Terminal Self-Test Loader */
+.hw-loader {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  font-family: var(--theme-font-mono);
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.hw-loader-banner {
+  border-bottom: 1px dashed var(--theme-border-dim);
+  padding-bottom: 8px;
+  color: var(--theme-accent);
+  font-weight: 700;
+}
+
+.hw-loader-lines {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.hw-loader-line {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+}
+
+.hw-loader-label {
+  color: var(--theme-fg);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.hw-loader-dots {
+  flex: 1 1 auto;
+  min-width: 12px;
+  border-bottom: 1px dotted var(--theme-border-dim);
+}
+
+.hw-loader-prompt {
+  margin-top: 4px;
+  color: var(--theme-text-bright);
+  font-weight: 700;
+}
+
+.hw-loader-cursor {
+  display: inline-block;
+  margin-left: 2px;
+  color: var(--theme-accent);
+  animation: hw-blink 1s steps(2, start) infinite;
+}
+
+@keyframes hw-blink {
+  to {
+    visibility: hidden;
+  }
 }

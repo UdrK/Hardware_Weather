@@ -2,8 +2,8 @@ data/
 *.db
 *.db-wal
 *.db-shm
-/hardware-weather
-/hardware-weather.exe
+/node-pulse
+/node-pulse.exe
 web/node_modules/
 web/dist/
 web/tsconfig.tsbuildinfo

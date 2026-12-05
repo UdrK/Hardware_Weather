@@ -1,4 +1,4 @@
-# HardwareWeather
+# NodePulse
 
 A single-container, self-hosted hardware monitor designed for low-power Linux servers (such as ZimaBlade). Replaces `Glances + InfluxDB + Grafana` with one Go binary, SQLite WAL storage, and an embedded retro React UI.
 
@@ -6,7 +6,7 @@ A single-container, self-hosted hardware monitor designed for low-power Linux se
 
 ```text
 +----------------------------------------------------------------------+
-| HARDWARE_WEATHER // ZIMABLADE                              SSE: LIVE |
+| NODE_PULSE // ZIMABLADE                                    SSE: LIVE |
 +----------------------------------------------------------------------+
 | [1] LIVE | [2] HISTORY | [3] STORAGE | [4] SETTINGS                  |
 +----------------------------------+-----------------------------------+
@@ -41,7 +41,7 @@ Then open `http://<zimablade-ip>:8100`.
 | Variable | Default | Description |
 | :--- | :--- | :--- |
 | `PORT` | `8100` | HTTP server port |
-| `DB_PATH` | `/data/hardware-weather.db` | SQLite database file path |
+| `DB_PATH` | `/data/node-pulse.db` | SQLite database file path |
 | `RETENTION_DAYS` | `30` | Initial retention window (days) |
 | `HOST_PROC` | `/proc` | Host `/proc` mount path |
 | `HOST_SYS` | `/sys` | Host `/sys` mount path |
@@ -56,7 +56,7 @@ cd web && npm install && npm test && npm run build
 go test ./...
 
 # Run locally
-go run ./cmd/hardware-weather
+go run ./cmd/node-pulse
 ```
 
 See [ARCHITECTURE.md](ARCHITECTURE.md) for system design and extension points.

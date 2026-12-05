@@ -5,7 +5,7 @@ import (
 	"sync"
 	"time"
 
-	"hardware-weather/internal/collector"
+	"node-pulse/internal/collector"
 )
 
 // LiveSamplerFunc produces a LiveSnapshot on demand.

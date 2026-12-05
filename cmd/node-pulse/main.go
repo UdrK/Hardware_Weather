@@ -11,15 +11,15 @@ import (
 	"syscall"
 	"time"
 
-	"hardware-weather/internal/collector"
-	"hardware-weather/internal/server"
-	"hardware-weather/internal/storage"
-	"hardware-weather/web"
+	"node-pulse/internal/collector"
+	"node-pulse/internal/server"
+	"node-pulse/internal/storage"
+	"node-pulse/web"
 )
 
 func main() {
 	port := envOr("PORT", "8100")
-	dbPath := envOr("DB_PATH", "/data/hardware-weather.db")
+	dbPath := envOr("DB_PATH", "/data/node-pulse.db")
 	retDays := envInt("RETENTION_DAYS", 30)
 
 	if err := os.MkdirAll(filepath.Dir(dbPath), 0o755); err != nil {
@@ -84,7 +84,7 @@ func main() {
 	}
 
 	go func() {
-		log.Printf("HardwareWeather listening on :%s", port)
+		log.Printf("NodePulse listening on :%s", port)
 		if err := httpSrv.ListenAndServe(); err != nil && err != http.ErrServerClosed {
 			log.Fatalf("http server: %v", err)
 		}

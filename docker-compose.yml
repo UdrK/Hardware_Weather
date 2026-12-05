@@ -1,8 +1,8 @@
 services:
-  hardware-weather:
-    image: hardware-weather:latest
+  node-pulse:
+    image: node-pulse:latest
     build: .
-    container_name: hardware-weather
+    container_name: node-pulse
     restart: unless-stopped
     pid: host
     network_mode: host
@@ -12,7 +12,7 @@ services:
       - SYS_RAWIO
     environment:
       PORT: "8100"
-      DB_PATH: "/data/hardware-weather.db"
+      DB_PATH: "/data/node-pulse.db"
       RETENTION_DAYS: "30"
       HOST_PROC: "/host/proc"
       HOST_SYS: "/host/sys"
@@ -33,7 +33,7 @@ services:
       architectures:
         - amd64
         - arm64
-      main: hardware-weather
+      main: node-pulse
       author: costa
       category: Utilities
       hostname: ""
@@ -44,7 +44,7 @@ services:
       tagline:
         en_us: Minimalist retro hardware monitor with SQLite retention
       title:
-        en_us: HardwareWeather
+        en_us: NodePulse
       envs:
         - container: PORT
           description:
@@ -61,12 +61,12 @@ x-casaos:
   architectures:
     - amd64
     - arm64
-  main: hardware-weather
+  main: node-pulse
   author: costa
   category: Utilities
   port_map: "8100"
   scheme: http
   title:
-    en_us: HardwareWeather
+    en_us: NodePulse
   tagline:
     en_us: Minimalist retro hardware monitor with SQLite retention

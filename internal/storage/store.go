@@ -27,7 +27,7 @@ type Settings struct {
 	ShowSmart     bool   `json:"show_smart"`
 }
 
-// Store defines the persistence contract for HardwareWeather.
+// Store defines the persistence contract for NodePulse.
 type Store interface {
 	InsertSamples(ctx context.Context, samples []Sample) error
 	QuerySamples(ctx context.Context, metrics []string, fromTS, toTS int64) ([]Sample, error)

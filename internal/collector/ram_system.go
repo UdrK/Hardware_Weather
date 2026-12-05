@@ -7,7 +7,7 @@ import (
 	"strconv"
 	"strings"
 
-	"hardware-weather/internal/storage"
+	"node-pulse/internal/storage"
 )
 
 // RAMCollector collects used and free RAM bytes from /proc/meminfo.

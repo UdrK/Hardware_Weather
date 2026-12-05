@@ -1,5 +1,5 @@
 {
-  "name": "hardware-weather-web",
+  "name": "node-pulse-web",
   "private": true,
   "version": "0.1.0",
   "type": "module",
@@ -9,7 +9,7 @@
     "test": "vitest run"
   },
   "dependencies": {
-    "@udrk/retro-ui": "^0.1.1",
+    "@udrk/retro-ui": "^0.1.5",
     "react": "^19.0.0",
     "react-dom": "^19.0.0",
     "uplot": "^1.6.31"

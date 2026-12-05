@@ -8,7 +8,7 @@ import (
 	"strings"
 	"sync"
 
-	"hardware-weather/internal/storage"
+	"node-pulse/internal/storage"
 )
 
 // TempCollector collects CPU/package temperatures from /sys/class/thermal.

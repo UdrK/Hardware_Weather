@@ -9,7 +9,7 @@ import (
 	"strings"
 	"syscall"
 
-	"hardware-weather/internal/storage"
+	"node-pulse/internal/storage"
 )
 
 var allowedFSTypes = map[string]bool{

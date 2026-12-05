@@ -13,16 +13,16 @@ COPY go.mod go.sum ./
 RUN go mod download
 COPY . .
 COPY --from=web-builder /app/web/dist ./web/dist
-RUN CGO_ENABLED=0 GOOS=linux go build -ldflags="-s -w" -o /hardware-weather ./cmd/hardware-weather
+RUN CGO_ENABLED=0 GOOS=linux go build -ldflags="-s -w" -o /node-pulse ./cmd/node-pulse
 
 # Stage 3: Minimal runtime
 FROM alpine:3.21
 RUN apk add --no-cache smartmontools nethogs ca-certificates wget
-COPY --from=go-builder /hardware-weather /usr/local/bin/hardware-weather
+COPY --from=go-builder /node-pulse /usr/local/bin/node-pulse
 ENV PORT=8100 \
-    DB_PATH=/data/hardware-weather.db \
+    DB_PATH=/data/node-pulse.db \
     RETENTION_DAYS=30 \
     HOST_PROC=/host/proc \
     HOST_SYS=/host/sys
 EXPOSE 8100
-ENTRYPOINT ["/usr/local/bin/hardware-weather"]
+ENTRYPOINT ["/usr/local/bin/node-pulse"]

@@ -10,8 +10,8 @@ import (
 	"testing"
 	"time"
 
-	"hardware-weather/internal/collector"
-	"hardware-weather/internal/storage"
+	"node-pulse/internal/collector"
+	"node-pulse/internal/storage"
 )
 
 func newTestServer(t *testing.T) (*Server, *storage.SQLiteStore) {

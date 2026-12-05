@@ -1,7 +1,7 @@
 import React from 'react';
-import { TuiPanel, TuiTable, TuiWindow } from '@udrk/retro-ui';
+import { TuiPanel, TuiProgressBar, TuiTable, TuiWindow } from '@udrk/retro-ui';
 import { LiveSnapshot, ProcessStat } from '../api/client';
-import { RetroProgressBar } from '../components/RetroProgressBar';
+import { TelemetryLoader } from '../components/TelemetryLoader';
 import { useI18n } from '../i18n';
 import { formatBytes, formatRate, formatUptime } from '../utils/format';
 
@@ -16,9 +16,7 @@ export const LiveDashboard: React.FC<{ snap: LiveSnapshot | null; sseOnline?: bo
   if (!snap) {
     return (
       <TuiWindow title={t('nav.live')} badge={badge} hotkey="F2">
-        <TuiPanel>
-          <span className="hw-muted">&gt; {t('common.loading')}</span>
-        </TuiPanel>
+        <TelemetryLoader />
       </TuiWindow>
     );
   }
@@ -33,14 +31,14 @@ export const LiveDashboard: React.FC<{ snap: LiveSnapshot | null; sseOnline?: bo
       <div className="hw-grid">
         <TuiPanel title={t('live.cpu')}>
           <div className="hw-kpi">{snap.cpu_percent.toFixed(1)}%</div>
-          <RetroProgressBar value={snap.cpu_percent} width={18} />
+          <TuiProgressBar value={snap.cpu_percent} width={18} />
         </TuiPanel>
 
         <TuiPanel title={t('live.ram')}>
           <div className="hw-kpi">
             {formatBytes(snap.ram_used_bytes)} / {formatBytes(snap.ram_total_bytes)} ({ramPct.toFixed(0)}%)
           </div>
-          <RetroProgressBar value={ramPct} width={18} />
+          <TuiProgressBar value={ramPct} width={18} />
         </TuiPanel>
 
         <TuiPanel title={t('live.network')}>

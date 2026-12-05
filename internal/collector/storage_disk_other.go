@@ -5,7 +5,7 @@ package collector
 import (
 	"context"
 
-	"hardware-weather/internal/storage"
+	"node-pulse/internal/storage"
 )
 
 // DiskCollector is a no-op stub on non-Linux hosts.

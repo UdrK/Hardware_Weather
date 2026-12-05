@@ -5,7 +5,7 @@ import (
 	"encoding/json"
 	"os/exec"
 
-	"hardware-weather/internal/storage"
+	"node-pulse/internal/storage"
 )
 
 // CmdRunner executes a command and returns stdout.

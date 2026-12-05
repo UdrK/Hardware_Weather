@@ -1,4 +1,4 @@
-module hardware-weather
+module node-pulse
 
 go 1.26.0
 

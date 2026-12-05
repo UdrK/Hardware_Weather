@@ -46,7 +46,7 @@ export const RetroChart: React.FC<{
     ];
 
     const opts: uPlot.Options = {
-      width: el.clientWidth || 500,
+      width: el.clientWidth || 300,
       height,
       axes: [
         { stroke: fg, grid: { stroke: border, width: 1 } },
@@ -57,14 +57,17 @@ export const RetroChart: React.FC<{
     };
 
     const plot = new uPlot(opts, data, el);
-    const onResize = () => {
+    const updateSize = () => {
       if (el.clientWidth > 0) {
         plot.setSize({ width: el.clientWidth, height });
       }
     };
-    window.addEventListener('resize', onResize);
+    const ro = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(updateSize) : null;
+    ro?.observe(el);
+    window.addEventListener('resize', updateSize);
     return () => {
-      window.removeEventListener('resize', onResize);
+      ro?.disconnect();
+      window.removeEventListener('resize', updateSize);
       plot.destroy();
     };
   }, [timestamps, series, height, theme]);

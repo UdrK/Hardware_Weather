@@ -5,7 +5,7 @@ import (
 	"log"
 	"os"
 
-	"hardware-weather/internal/storage"
+	"node-pulse/internal/storage"
 )
 
 // HostPaths defines the filesystem roots used to read Linux host metrics.
