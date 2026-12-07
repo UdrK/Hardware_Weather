@@ -129,7 +129,14 @@ const Shell: React.FC = () => {
         {tab === 'live' && <LiveDashboard snap={liveSnap} sseOnline={sseOnline} />}
         {tab === 'history' && <HistoryCharts />}
         {tab === 'storage' && <StorageSmart showSmart={settings.show_smart} />}
-        {tab === 'settings' && <SettingsView settings={settings} onUpdated={setSettings} />}
+        {tab === 'settings' && (
+          <SettingsView
+            settings={settings}
+            crtMode={crtMode}
+            onToggleCrt={toggleCrt}
+            onUpdated={setSettings}
+          />
+        )}
       </main>
 
       <FooterBar

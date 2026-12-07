@@ -96,6 +96,7 @@
     "langLabel": "LANGUAGE",
     "langEn": "ENGLISH",
     "langIt": "ITALIANO",
-    "showSmartLabel": "SHOW S.M.A.R.T. HEALTH SECTION"
+    "showSmartLabel": "SHOW S.M.A.R.T. HEALTH SECTION",
+    "crtLabel": "CRT SCANLINES"
   }
 }

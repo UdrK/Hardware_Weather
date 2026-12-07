@@ -5,8 +5,10 @@ import { Language, useI18n } from '../i18n';
 
 export const SettingsView: React.FC<{
   settings: Settings;
+  crtMode: boolean;
+  onToggleCrt: () => void;
   onUpdated: (s: Settings) => void;
-}> = ({ settings, onUpdated }) => {
+}> = ({ settings, crtMode, onToggleCrt, onUpdated }) => {
   const { t, setLang } = useI18n();
   const { theme, setTheme } = useTheme({
     storageKey: 'hw_weather_theme',
@@ -113,6 +115,29 @@ export const SettingsView: React.FC<{
               onClick={() => void persist({ show_smart: false })}
             >
               OFF {!settings.show_smart ? '●' : ''}
+            </TuiButton>
+          </div>
+        </TuiPanel>
+
+        <TuiPanel title={`┌──[ 5. ${t('settings.crtLabel')} ]`}>
+          <div className="hw-btn-row">
+            <TuiButton
+              variant={crtMode ? 'accent' : 'default'}
+              onClick={() => {
+                if (!crtMode) onToggleCrt();
+                setStatus({ ok: true, text: t('common.saved') });
+              }}
+            >
+              ON {crtMode ? '●' : ''}
+            </TuiButton>
+            <TuiButton
+              variant={!crtMode ? 'accent' : 'default'}
+              onClick={() => {
+                if (crtMode) onToggleCrt();
+                setStatus({ ok: true, text: t('common.saved') });
+              }}
+            >
+              OFF {!crtMode ? '●' : ''}
             </TuiButton>
           </div>
         </TuiPanel>
