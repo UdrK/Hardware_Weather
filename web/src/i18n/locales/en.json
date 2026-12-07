@@ -21,7 +21,7 @@
     "live": "LIVE",
     "history": "HISTORY",
     "storage": "STORAGE",
-    "settings": "SETTINGS"
+    "settings": "CONFIG"
   },
   "footer": {
     "help": "HELP",
@@ -87,7 +87,7 @@
     "noSmart": "NO S.M.A.R.T. DEVICES DETECTED"
   },
   "settings": {
-    "title": "SYSTEM SETTINGS",
+    "title": "SYSTEM CONFIG",
     "retentionDays": "RETENTION (DAYS)",
     "retentionHint": "Samples older than this window are pruned hourly.",
     "themeLabel": "UI THEME",

@@ -21,7 +21,7 @@
     "live": "LIVE",
     "history": "STORICO",
     "storage": "STORAGE",
-    "settings": "IMPOSTAZIONI"
+    "settings": "CONFIG"
   },
   "footer": {
     "help": "AIUTO",
@@ -87,7 +87,7 @@
     "noSmart": "NESSUN DISCO S.M.A.R.T. RILEVATO"
   },
   "settings": {
-    "title": "IMPOSTAZIONI DI SISTEMA",
+    "title": "CONFIGURAZIONE SISTEMA",
     "retentionDays": "RETENTION (GIORNI)",
     "retentionHint": "I campioni piu vecchi vengono eliminati ogni ora.",
     "themeLabel": "TEMA UI",
