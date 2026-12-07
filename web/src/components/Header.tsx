@@ -1,5 +1,5 @@
-import React, { useEffect, useState } from 'react';
-import { TuiButton, TuiHeader } from '@udrk/retro-ui';
+import React from 'react';
+import { TuiButton, TuiClock, TuiHeader } from '@udrk/retro-ui';
 import { useI18n } from '../i18n';
 
 export interface HeaderProps {
@@ -9,24 +9,13 @@ export interface HeaderProps {
 
 export const Header: React.FC<HeaderProps> = ({ sseOnline, onOpenHelp }) => {
   const { t } = useI18n();
-  const [currentTime, setCurrentTime] = useState(() =>
-    new Date().toLocaleTimeString('en-US', { hour12: false }),
-  );
-
-  useEffect(() => {
-    const timer = setInterval(() => {
-      setCurrentTime(new Date().toLocaleTimeString('en-US', { hour12: false }));
-    }, 1000);
-    return () => clearInterval(timer);
-  }, []);
 
   return (
     <TuiHeader
-      className="hw-header"
       left={
-        <div className="hw-header-group">
-          <span className="hw-header-brand">┌─[ HW-TUI ]</span>
-          <span className="hw-header-node">
+        <div className="tui-header-group">
+          <span className="tui-header-brand">┌─[ HW-TUI ]</span>
+          <span className="tui-header-meta">
             ──[ NODE:{' '}
             <span className={sseOnline ? 'hw-text-success' : 'hw-text-danger'}>
               {sseOnline ? 'ONLINE' : 'STANDBY'}
@@ -35,13 +24,10 @@ export const Header: React.FC<HeaderProps> = ({ sseOnline, onOpenHelp }) => {
           </span>
         </div>
       }
-      center={<span className="hw-header-title">{t('common.appTitle')}</span>}
+      center={<span className="tui-header-title hw-header-title">{t('common.appTitle')}</span>}
       right={
-        <div className="hw-header-group">
-          <div className="hw-header-clock">
-            <span className="hw-muted">TIME:</span>
-            <span className="hw-clock-val">{currentTime}</span>
-          </div>
+        <div className="tui-header-group">
+          <TuiClock />
           <TuiButton
             variant="accent"
             hotkey="F1"
@@ -50,7 +36,7 @@ export const Header: React.FC<HeaderProps> = ({ sseOnline, onOpenHelp }) => {
           >
             {t('header.help')}
           </TuiButton>
-          <span className="hw-header-corner">─┐</span>
+          <span className="tui-header-corner">─┐</span>
         </div>
       }
     />

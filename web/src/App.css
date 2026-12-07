@@ -37,59 +37,6 @@ body,
   background-color: var(--theme-bg);
 }
 
-/* Header */
-.hw-header {
-  height: 40px;
-  padding: 0 12px;
-  flex-shrink: 0;
-  user-select: none;
-  font-size: 12px;
-}
-
-.hw-header-group {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-
-.hw-header-brand {
-  color: var(--theme-accent);
-  font-weight: 800;
-}
-
-.hw-header-node {
-  font-size: 10px;
-  color: var(--theme-muted);
-}
-
-.hw-header-title {
-  font-size: 11px;
-  font-weight: 700;
-  color: var(--theme-text-bright);
-  letter-spacing: 0.04em;
-}
-
-.hw-header-clock {
-  display: flex;
-  align-items: center;
-  gap: 4px;
-  font-size: 11px;
-  background-color: var(--theme-bg);
-  border: 1px solid var(--theme-border-dim);
-  padding: 2px 8px;
-}
-
-.hw-clock-val {
-  color: var(--theme-highlight);
-  font-weight: 700;
-  font-variant-numeric: tabular-nums;
-}
-
-.hw-header-corner {
-  color: var(--theme-accent);
-  font-weight: 800;
-}
-
 /* Horizontal Top Navbar */
 .hw-topnav {
   display: flex;
@@ -228,10 +175,7 @@ body,
 }
 
 @media (max-width: 767px) {
-  .hw-header-node,
   .hw-header-title,
-  .hw-header-clock,
-  .hw-header-corner,
   .hw-topnav,
   .hw-desktop-footer {
     display: none;
