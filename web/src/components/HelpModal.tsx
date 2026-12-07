@@ -21,7 +21,7 @@ export const HelpModal: React.FC<HelpModalProps> = ({ open, onClose }) => {
   const { t } = useI18n();
 
   const shortcuts: HelpShortcutItem[] = [
-    { key: 'F1 / ?', description: t('help.showHelp') },
+    { key: 'F1', description: t('help.showHelp') },
     { key: 'F2 / 1', description: t('help.live') },
     { key: 'F3 / 2', description: t('help.history') },
     { key: 'F4 / 3', description: t('help.storage') },

@@ -98,7 +98,6 @@ const Shell: React.FC = () => {
 
   useHotkeys([
     { key: 'F1', handler: () => setShowHelpModal((v) => !v) },
-    { key: '?', handler: () => setShowHelpModal((v) => !v) },
     { key: 'F2', handler: () => setTab('live') },
     { key: '1', handler: () => setTab('live') },
     { key: 'F3', handler: () => setTab('history') },

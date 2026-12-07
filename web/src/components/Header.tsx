@@ -44,6 +44,7 @@ export const Header: React.FC<HeaderProps> = ({ sseOnline, onOpenHelp }) => {
           </div>
           <TuiButton
             variant="accent"
+            hotkey="F1"
             onClick={onOpenHelp}
             title="Keyboard guide (F1)"
           >
