@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { TuiPanel, TuiTabs, TuiWindow, type TuiTabOption } from '@udrk/retro-ui';
+import { TuiLoader, TuiPanel, TuiTabs, TuiWindow, type TuiTabOption } from '@udrk/retro-ui';
 import { fetchHistory, Sample } from '../api/client';
 import { useI18n } from '../i18n';
 import { ChartSeries, RetroChart } from './RetroChart';
@@ -134,9 +134,16 @@ export const HistoryCharts: React.FC = () => {
       </div>
 
       {loading ? (
-        <TuiPanel>
-          <span className="hw-muted">&gt; {t('common.loading')}</span>
-        </TuiPanel>
+        <TuiLoader
+          title="SYS // SELF-TEST"
+          banner="NODE_PULSE // TELEMETRY HISTORY"
+          subtitle={`WINDOW: ${t(`history.range${range}`)}`}
+          steps={[
+            { label: 'DB: OPENING SQLITE ARCHIVE', status: 'OK' },
+            { label: 'TS: AGGREGATING METRIC SERIES', status: 'OK' },
+          ]}
+          prompt={t('common.loading')}
+        />
       ) : (
         <div className="hw-grid-2">
           {charts.map((ch) => (

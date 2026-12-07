@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { TuiBadge, TuiPanel, TuiProgressBar, TuiTable, TuiWindow } from '@udrk/retro-ui';
+import { TuiBadge, TuiLoader, TuiPanel, TuiProgressBar, TuiTable, TuiWindow } from '@udrk/retro-ui';
 import { fetchStorage, StorageResponse } from '../api/client';
 import { useI18n } from '../i18n';
 import { formatBytes } from '../utils/format';
@@ -17,9 +17,15 @@ export const StorageSmart: React.FC<{ showSmart: boolean }> = ({ showSmart }) =>
   if (!data) {
     return (
       <TuiWindow title={t('nav.storage')} badge={badge} hotkey="F4">
-        <TuiPanel>
-          <span className="hw-muted">&gt; {t('common.loading')}</span>
-        </TuiPanel>
+        <TuiLoader
+          title="SYS // SELF-TEST"
+          banner="NODE_PULSE // STORAGE & S.M.A.R.T."
+          steps={[
+            { label: 'FS: PROBING MOUNTED VOLUMES', status: 'OK' },
+            { label: 'DEV: READING S.M.A.R.T. ATTRIBUTES', status: 'OK' },
+          ]}
+          prompt={t('common.loading')}
+        />
       </TuiWindow>
     );
   }
