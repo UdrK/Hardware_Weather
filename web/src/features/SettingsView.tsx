@@ -73,7 +73,7 @@ export const SettingsView: React.FC<{
                 variant={settings.language === l.id ? 'accent' : 'default'}
                 onClick={() => void persist({ language: l.id })}
               >
-                [{l.label}]
+                {l.label}
               </TuiButton>
             ))}
           </div>

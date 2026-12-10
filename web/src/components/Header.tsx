@@ -12,21 +12,18 @@ export const Header: React.FC<HeaderProps> = ({ sseOnline, onOpenHelp }) => {
 
   return (
     <TuiHeader
-      left={
-        <div className="tui-header-group">
-          <span className="tui-header-brand">┌─[ HW-TUI ]</span>
-          <span className="tui-header-meta">
-            ──[ NODE:{' '}
-            <span className={sseOnline ? 'hw-text-success' : 'hw-text-danger'}>
-              {sseOnline ? 'ONLINE' : 'STANDBY'}
-            </span>{' '}
-            ]──
+      brand="HW-TUI"
+      meta={
+        <>
+          NODE:{' '}
+          <span className={sseOnline ? 'hw-text-success' : 'hw-text-danger'}>
+            {sseOnline ? 'ONLINE' : 'STANDBY'}
           </span>
-        </div>
+        </>
       }
-      center={<span className="tui-header-title hw-header-title">{t('common.appTitle')}</span>}
+      title={t('common.appTitle')}
       right={
-        <div className="tui-header-group">
+        <>
           <TuiClock />
           <TuiButton
             variant="accent"
@@ -36,8 +33,7 @@ export const Header: React.FC<HeaderProps> = ({ sseOnline, onOpenHelp }) => {
           >
             {t('header.help')}
           </TuiButton>
-          <span className="tui-header-corner">─┐</span>
-        </div>
+        </>
       }
     />
   );

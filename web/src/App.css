@@ -37,12 +37,6 @@ body,
   background-color: var(--theme-bg);
 }
 
-@media (max-width: 767px) {
-  .hw-header-title {
-    display: none;
-  }
-}
-
 /* ==========================================================================
    Content Grids, KPIs, Tables, Settings & Charts
    ========================================================================== */
@@ -125,17 +119,6 @@ body,
 
 .hw-input-num {
   width: 110px;
-}
-
-.hw-input-num .tui-input[type="number"] {
-  -moz-appearance: textfield;
-  appearance: textfield;
-}
-
-.hw-input-num .tui-input[type="number"]::-webkit-inner-spin-button,
-.hw-input-num .tui-input[type="number"]::-webkit-outer-spin-button {
-  -webkit-appearance: none;
-  margin: 0;
 }
 
 /* Help Modal ASCII banner */

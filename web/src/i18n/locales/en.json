@@ -17,7 +17,7 @@
   "nav": {
     "sysStatus": "SYS: TELEMETRY",
     "term": "TERM: VT-BBS // LOCALHOST",
-    "navHeader": "[ NAVIGATION ]",
+    "navHeader": "NAVIGATION",
     "live": "LIVE",
     "history": "HISTORY",
     "storage": "STORAGE",
