@@ -31,9 +31,8 @@ export const SettingsView: React.FC<{
 
   const handleSelectTheme = (nextTheme: ThemeName) => {
     setTheme(nextTheme);
-    const backendTheme: Settings['theme'] = nextTheme === 'win98' ? 'win98' : 'crt';
-    if (settings.theme !== backendTheme) {
-      void persist({ theme: backendTheme });
+    if (settings.theme !== 'crt') {
+      void persist({ theme: 'crt' });
     } else {
       setStatus({ ok: true, text: t('common.saved') });
     }

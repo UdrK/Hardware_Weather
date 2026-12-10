@@ -1,5 +1,13 @@
 import React, { useEffect, useState } from 'react';
-import { TuiBadge, TuiLoader, TuiPanel, TuiProgressBar, TuiTable, TuiWindow } from '@udrk/retro-ui';
+import {
+  TuiBadge,
+  TuiLoader,
+  TuiPanel,
+  TuiProgressBar,
+  TuiStatusMatrix,
+  TuiTable,
+  TuiWindow,
+} from '@udrk/retro-ui';
 import { fetchStorage, StorageResponse } from '../api/client';
 import { useI18n } from '../i18n';
 import { formatBytes } from '../utils/format';
@@ -55,7 +63,7 @@ export const StorageSmart: React.FC<{ showSmart: boolean }> = ({ showSmart }) =>
     item.used,
     item.free,
     item.total,
-    <TuiProgressBar key={item.mount} value={item.pct} width={12} />,
+    <TuiProgressBar key={item.mount} value={item.pct} width={12} variant="segmented" />,
   ]);
 
   const smartRows = data.smart.map((d) => [
@@ -108,7 +116,7 @@ export const StorageSmart: React.FC<{ showSmart: boolean }> = ({ showSmart }) =>
                         <tr className="hw-storage-row-bar">
                           <td colSpan={4}>
                             <div className="hw-storage-bar-cell">
-                              <TuiProgressBar value={item.pct} width={16} />
+                              <TuiProgressBar value={item.pct} width={16} variant="segmented" />
                             </div>
                           </td>
                         </tr>
@@ -122,7 +130,20 @@ export const StorageSmart: React.FC<{ showSmart: boolean }> = ({ showSmart }) =>
         </TuiPanel>
 
         {showSmart && (
-          <TuiPanel title={t('storage.smartTitle')}>
+          <TuiPanel title={t('storage.smartTitle')} variant="telemetry">
+            {data.smart.length > 0 && (
+              <div style={{ marginBottom: '10px' }}>
+                <TuiStatusMatrix
+                  columns={3}
+                  cellSize="sm"
+                  items={data.smart.map((d) => ({
+                    id: d.device,
+                    label: `${d.device} (${d.status})`,
+                    status: d.status === 'PASSED' ? 'ok' : 'danger',
+                  }))}
+                />
+              </div>
+            )}
             <TuiTable
               headers={[t('storage.device'), t('storage.model'), t('storage.status'), t('storage.temp')]}
               rows={smartRows}

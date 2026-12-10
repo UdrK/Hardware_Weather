@@ -1,5 +1,12 @@
 import React from 'react';
-import { TuiPanel, TuiProgressBar, TuiTable, TuiWindow } from '@udrk/retro-ui';
+import {
+  TuiPanel,
+  TuiSegmentDisplay,
+  TuiSpecList,
+  TuiTable,
+  TuiThresholdBar,
+  TuiWindow,
+} from '@udrk/retro-ui';
 import { LiveSnapshot, ProcessStat } from '../api/client';
 import { TelemetryLoader } from '../components/TelemetryLoader';
 import { useI18n } from '../i18n';
@@ -27,37 +34,72 @@ export const LiveDashboard: React.FC<{ snap: LiveSnapshot | null; sseOnline?: bo
     (items ?? []).map((p) => [String(p.pid), p.name, fmt(p.value)]);
 
   return (
-    <TuiWindow title={t('nav.live')} badge={badge} hotkey="F2">
+    <TuiWindow title={t('nav.live')} badge={badge} hotkey="F2" variant="telemetry">
       <div className="hw-grid">
-        <TuiPanel title={t('live.cpu')}>
-          <div className="hw-kpi">{snap.cpu_percent.toFixed(1)}%</div>
-          <TuiProgressBar value={snap.cpu_percent} width={18} />
-        </TuiPanel>
-
-        <TuiPanel title={t('live.ram')}>
-          <div className="hw-kpi">
-            {formatBytes(snap.ram_used_bytes)} / {formatBytes(snap.ram_total_bytes)} ({ramPct.toFixed(0)}%)
-          </div>
-          <TuiProgressBar value={ramPct} width={18} />
-        </TuiPanel>
-
-        <TuiPanel title={t('live.network')}>
-          <div className="hw-kpi-sm">
-            {t('live.rx')}: {formatRate(snap.net_rx_bps)}
-          </div>
-          <div className="hw-kpi-sm">
-            {t('live.tx')}: {formatRate(snap.net_tx_bps)}
+        <TuiPanel title={t('live.cpu')} variant="telemetry">
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
+            <TuiSegmentDisplay
+              value={`${snap.cpu_percent.toFixed(1)}%`}
+              size="md"
+              color={snap.cpu_percent >= 85 ? 'danger' : snap.cpu_percent >= 65 ? 'highlight' : 'accent'}
+            />
+            <TuiThresholdBar
+              value={Number(snap.cpu_percent.toFixed(1))}
+              width={20}
+              thresholds={[
+                { value: 65, label: '65%', level: 'warn' },
+                { value: 85, label: '85%', level: 'danger' },
+              ]}
+            />
           </div>
         </TuiPanel>
 
-        <TuiPanel title={t('live.power')}>
-          <div className="hw-kpi">
-            {snap.power_watts !== undefined ? `${snap.power_watts.toFixed(1)} W` : t('common.na')}
+        <TuiPanel title={t('live.ram')} variant="telemetry">
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
+            <div className="hw-kpi-sm">
+              {formatBytes(snap.ram_used_bytes)} / {formatBytes(snap.ram_total_bytes)}
+            </div>
+            <TuiThresholdBar
+              value={Number(ramPct.toFixed(0))}
+              width={20}
+              thresholds={[
+                { value: 75, label: '75%', level: 'warn' },
+                { value: 90, label: '90%', level: 'danger' },
+              ]}
+            />
           </div>
-          <div className="hw-muted">
-            {t('live.temp')}: {snap.temp_c !== undefined ? `${snap.temp_c.toFixed(1)} C` : t('common.na')}
-            {' | '}
-            {t('live.uptime')}: {formatUptime(snap.uptime_s)}
+        </TuiPanel>
+
+        <TuiPanel title={t('live.network')} variant="telemetry">
+          <TuiSpecList
+            items={[
+              { label: t('live.rx'), value: formatRate(snap.net_rx_bps), highlight: true },
+              { label: t('live.tx'), value: formatRate(snap.net_tx_bps), highlight: true },
+            ]}
+          />
+        </TuiPanel>
+
+        <TuiPanel title={t('live.power')} variant="telemetry">
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
+            {snap.temp_c !== undefined && (
+              <TuiSegmentDisplay
+                label={t('live.temp')}
+                value={`${snap.temp_c.toFixed(1)}°C`}
+                size="sm"
+                color={snap.temp_c >= 80 ? 'danger' : snap.temp_c >= 65 ? 'highlight' : 'success'}
+              />
+            )}
+            <TuiSpecList
+              dense
+              items={[
+                {
+                  label: t('live.power'),
+                  value: snap.power_watts !== undefined ? `${snap.power_watts.toFixed(1)} W` : t('common.na'),
+                  highlight: true,
+                },
+                { label: t('live.uptime'), value: formatUptime(snap.uptime_s) },
+              ]}
+            />
           </div>
         </TuiPanel>
 

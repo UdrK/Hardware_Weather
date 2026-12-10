@@ -43,7 +43,7 @@ const Shell: React.FC = () => {
         setSettings(cfg);
         setLang(cfg.language);
         if (!localStorage.getItem(THEME_STORAGE_KEY)) {
-          setTheme(cfg.theme === 'win98' ? 'win98' : 'cyan');
+          setTheme('cyan');
         }
       })
       .catch(() => {});
