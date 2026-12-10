@@ -62,7 +62,7 @@ export const SettingsView: React.FC<{
         )}
 
         <TuiPanel title={`1. ${t('settings.themeLabel')}`}>
-          <TuiThemeSelector value={theme} onChange={handleSelectTheme} />
+          <TuiThemeSelector value={theme} onChange={handleSelectTheme} decorator="none" />
         </TuiPanel>
 
         <TuiPanel title={`2. ${t('settings.langLabel')}`}>

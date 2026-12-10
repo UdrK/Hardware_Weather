@@ -122,6 +122,10 @@ body,
 }
 
 /* Help Modal ASCII banner */
+.tui-modal-box .tui-window-footer {
+  padding: 6px 10px;
+}
+
 .hw-help-modal {
   max-width: 680px;
 }

@@ -1,5 +1,5 @@
 import React from 'react';
-import { TuiHelpModal, type HelpShortcutItem } from '@udrk/retro-ui';
+import { TuiAsciiArt, TuiButton, TuiModal, type HelpShortcutItem } from '@udrk/retro-ui';
 import { useI18n } from '../i18n';
 
 export interface HelpModalProps {
@@ -32,14 +32,29 @@ export const HelpModal: React.FC<HelpModalProps> = ({ open, onClose }) => {
   ];
 
   return (
-    <TuiHelpModal
+    <TuiModal
       open={open}
       title={t('help.title')}
-      closeLabel={t('help.closeBtn')}
-      shortcuts={shortcuts}
+      hotkey="F1"
       className="hw-help-modal"
-      bannerText={ASCII_BANNER}
       onClose={onClose}
-    />
+      footerRight={
+        <TuiButton size="sm" hotkey="ESC" onClick={onClose}>
+          {t('help.closeBtn')}
+        </TuiButton>
+      }
+    >
+      <div style={{ marginBottom: 12 }}>
+        <TuiAsciiArt>{ASCII_BANNER}</TuiAsciiArt>
+      </div>
+      <div className="tui-help-grid">
+        {shortcuts.map((item) => (
+          <div key={`${item.key}-${item.description}`} className="tui-help-row">
+            <span>{item.description}</span>
+            <span className="tui-fkey-badge">{item.key}</span>
+          </div>
+        ))}
+      </div>
+    </TuiModal>
   );
 };

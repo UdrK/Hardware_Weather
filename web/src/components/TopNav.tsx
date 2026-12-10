@@ -37,6 +37,7 @@ export const TopNav: React.FC<TopNavProps> = ({
       items={items}
       ariaLabel={t('nav.navHeader')}
       hideOnMobile
+      decorator={{ prefix: '', suffix: '' }}
       onSelect={(id) => onSelectTab(id as TabId)}
       right={
         <>
