@@ -77,30 +77,17 @@ export const FooterBar: React.FC<FooterBarProps> = ({
   ];
 
   return (
-    <>
-      <nav className="hw-mobile-nav">
-        {mobileTabs.map((tab) => {
-          const active = activeTab === tab.id;
-          return (
-            <button
-              key={tab.id}
-              type="button"
-              onClick={() => onSelectTab(tab.id)}
-              className={`hw-mobile-tab ${active ? 'is-active' : ''}`}
-            >
-              <span className="hw-mobile-tab-key">{tab.key}.</span>
-              <span className="hw-mobile-tab-label">{tab.label}</span>
-            </button>
-          );
-        })}
-      </nav>
-
-      <div className="hw-desktop-footer">
-        <TuiFooterBar
-          items={desktopItems}
-          right={<span className="hw-muted">ZIMABLADE // TELEMETRY</span>}
-        />
-      </div>
-    </>
+    <TuiFooterBar
+      items={desktopItems}
+      mobileItems={mobileTabs.map((tab) => ({
+        id: tab.id,
+        hotkey: tab.key,
+        label: tab.label,
+        active: activeTab === tab.id,
+        onClick: () => onSelectTab(tab.id),
+      }))}
+      mobileAriaLabel={t('nav.navHeader')}
+      right={<span className="hw-muted">ZIMABLADE // TELEMETRY</span>}
+    />
   );
 };

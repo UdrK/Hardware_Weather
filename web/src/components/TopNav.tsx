@@ -1,4 +1,5 @@
 import React from 'react';
+import { TuiTopNav, type TuiNavItem } from '@udrk/retro-ui';
 import { useI18n } from '../i18n';
 
 export type TabId = 'live' | 'history' | 'storage' | 'settings';
@@ -23,34 +24,28 @@ export const TopNav: React.FC<TopNavProps> = ({
 }) => {
   const { t } = useI18n();
 
-  return (
-    <nav className="hw-topnav" aria-label={t('nav.navHeader')}>
-      <div className="hw-topnav-items">
-        {NAV_ITEMS.map((item) => {
-          const active = activeTab === item.id;
-          return (
-            <button
-              key={item.id}
-              type="button"
-              onClick={() => onSelectTab(item.id)}
-              className={`hw-topnav-item ${active ? 'is-active' : ''}`}
-            >
-              <span className="hw-nav-arrow">{active ? '►' : ' '}</span>
-              <span className="hw-nav-label">
-                {item.num}. [{t(item.nameKey)}]
-              </span>
-              <span className="hw-nav-key">{item.key}</span>
-            </button>
-          );
-        })}
-      </div>
+  const items: TuiNavItem[] = NAV_ITEMS.map((item) => ({
+    id: item.id,
+    prefix: `${item.num}.`,
+    label: t(item.nameKey),
+    hotkey: item.key,
+    active: activeTab === item.id,
+  }));
 
-      <div className="hw-topnav-status">
-        <span className="hw-text-accent">COLLECTOR:</span>
-        <span className={sseOnline ? 'hw-text-success' : 'hw-muted'}>
-          {sseOnline ? '[LIVE] ●' : '[IDLE] ○'}
-        </span>
-      </div>
-    </nav>
+  return (
+    <TuiTopNav
+      items={items}
+      ariaLabel={t('nav.navHeader')}
+      hideOnMobile
+      onSelect={(id) => onSelectTab(id as TabId)}
+      right={
+        <>
+          <span className="hw-text-accent">COLLECTOR:</span>
+          <span className={sseOnline ? 'hw-text-success' : 'hw-muted'}>
+            {sseOnline ? '[LIVE] ●' : '[IDLE] ○'}
+          </span>
+        </>
+      }
+    />
   );
 };

@@ -61,11 +61,11 @@ export const SettingsView: React.FC<{
           </div>
         )}
 
-        <TuiPanel title={`┌──[ 1. ${t('settings.themeLabel')} ]`}>
+        <TuiPanel title={`1. ${t('settings.themeLabel')}`}>
           <TuiThemeSelector value={theme} onChange={handleSelectTheme} />
         </TuiPanel>
 
-        <TuiPanel title={`┌──[ 2. ${t('settings.langLabel')} ]`}>
+        <TuiPanel title={`2. ${t('settings.langLabel')}`}>
           <div className="hw-btn-row">
             {langs.map((l) => (
               <TuiButton
@@ -79,7 +79,7 @@ export const SettingsView: React.FC<{
           </div>
         </TuiPanel>
 
-        <TuiPanel title={`┌──[ 3. ${t('settings.retentionDays')} ]`}>
+        <TuiPanel title={`3. ${t('settings.retentionDays')}`}>
           <div className="hw-btn-row" style={{ alignItems: 'center' }}>
             <TuiInput
               prompt=">"
@@ -101,7 +101,7 @@ export const SettingsView: React.FC<{
           </div>
         </TuiPanel>
 
-        <TuiPanel title={`┌──[ 4. ${t('settings.showSmartLabel')} ]`}>
+        <TuiPanel title={`4. ${t('settings.showSmartLabel')}`}>
           <div className="hw-btn-row">
             <TuiButton
               variant={settings.show_smart ? 'accent' : 'default'}
@@ -118,7 +118,7 @@ export const SettingsView: React.FC<{
           </div>
         </TuiPanel>
 
-        <TuiPanel title={`┌──[ 5. ${t('settings.crtLabel')} ]`}>
+        <TuiPanel title={`5. ${t('settings.crtLabel')}`}>
           <div className="hw-btn-row">
             <TuiButton
               variant={crtMode ? 'accent' : 'default'}
