@@ -30,7 +30,7 @@
   },
   "help": {
     "title": "KEYBOARD SHORTCUTS & TUI GUIDE",
-    "closeBtn": "[ESC] CLOSE",
+    "closeBtn": "CLOSE",
     "showHelp": "Show this help dialog",
     "live": "Live Telemetry Dashboard",
     "history": "Historical Metrics & Charts",

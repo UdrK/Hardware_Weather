@@ -30,7 +30,7 @@
   },
   "help": {
     "title": "SCORCIATOIE TASTIERA & GUIDA TUI",
-    "closeBtn": "[ESC] CHIUDI",
+    "closeBtn": "CHIUDI",
     "showHelp": "Mostra questa guida",
     "live": "Dashboard Telemetria Live",
     "history": "Metriche Storiche & Grafici",
