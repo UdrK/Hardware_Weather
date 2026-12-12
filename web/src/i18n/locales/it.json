@@ -41,14 +41,24 @@
     "close": "Chiudi finestre / menu"
   },
   "live": {
-    "cpu": "CARICO CPU",
-    "ram": "MEMORIA RAM",
+    "cpu": "TELEMETRIA CPU",
+    "ram": "MEMORIA & SISTEMA",
     "network": "RETE I/O",
-    "power": "CONSUMO",
+    "power": "TERMICA & CONSUMO",
     "temp": "TEMP CPU",
     "uptime": "UPTIME",
     "rx": "RX",
     "tx": "TX",
+    "iowait": "IOWAIT",
+    "freq": "FREQ",
+    "load": "LOAD 1/5/15",
+    "procs": "PROCESSI",
+    "cores": "MATRICE CORE",
+    "used": "USATA",
+    "free": "LIBERA",
+    "total": "TOTALE",
+    "netErrDrop": "ERR / DROP",
+    "liveTrace": "TRACCIA LIVE",
     "topCpu": "TOP 3 PROCESSI // CPU",
     "topRam": "TOP 3 PROCESSI // RAM",
     "topNet": "TOP 3 PROCESSI // RETE",
@@ -66,11 +76,19 @@
     "cpuTotal": "CPU TOTALE & IOWAIT (%)",
     "cpuLoad": "LOAD AVERAGE (1M / 5M / 15M)",
     "cpuFreq": "FREQUENZA CPU (MHZ)",
-    "ramUsage": "RAM USATA & LIBERA (MB)",
+    "ramUsage": "RAM USATA & LIBERA (GB)",
     "temperature": "TEMPERATURA (C)",
     "networkTraffic": "TRAFFICO RETE RX / TX (KB/S)",
     "powerUsage": "CONSUMO ENERGETICO (W)",
-    "noData": "NESSUN CAMPIONE STORICO DISPONIBILE"
+    "noData": "NESSUN CAMPIONE STORICO DISPONIBILE",
+    "procInspectorTitle": "SNAPSHOT PROCESSI",
+    "procClickHint": "Clicca su un punto qualsiasi di un grafico per vedere i processi attivi in quel momento.",
+    "procNoSnapshot": "Nessuno snapshot processi registrato vicino a questo istante.",
+    "procSource": "SORGENTE",
+    "alertTitle": "AVVISO SOGLIA",
+    "viewOverview": "OVERVIEW",
+    "viewDetail": "DETTAGLIO",
+    "inspectBtn": "DETTAGLIO"
   },
   "storage": {
     "disksTitle": "FILESYSTEM",
@@ -97,6 +115,12 @@
     "langEn": "ENGLISH",
     "langIt": "ITALIANO",
     "showSmartLabel": "MOSTRA SEZIONE SALUTE S.M.A.R.T.",
-    "crtLabel": "SCANLINE CRT"
+    "crtLabel": "SCANLINE CRT",
+    "thresholdsTitle": "SOGLIE DI AVVISO (WARN / DANGER)",
+    "thresholdCpu": "CPU (%)",
+    "thresholdRam": "RAM (%)",
+    "thresholdTemp": "TEMP (°C)",
+    "thresholdsHint": "Usate dalle barre LIVE, dai grafici HISTORY e dai banner di avviso.",
+    "thresholdInvalid": "SOGLIE NON VALIDE (WARN DEVE ESSERE < DANGER)"
   }
 }

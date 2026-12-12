@@ -49,13 +49,136 @@ body,
 
 .hw-grid-2 {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(380px, 100%), 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(440px, 100%), 1fr));
   gap: 12px;
 }
 
 .hw-grid > *,
-.hw-grid-2 > * {
+.hw-grid-2 > *,
+.hw-live-hero > *,
+.hw-live-procs > * {
   min-width: 0;
+}
+
+/* ==========================================================================
+   LIVE HUD Telemetry Layout (Nostromo / EVA inspired)
+   ========================================================================== */
+
+.hw-live-hud {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.hw-live-hero {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(420px, 100%), 1fr));
+  gap: 12px;
+}
+
+.hw-live-procs {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr));
+  gap: 12px;
+}
+
+.hw-hero-body {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.hw-hero-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.hw-hero-specs {
+  flex: 1 1 200px;
+  min-width: 0;
+}
+
+.hw-sub-label {
+  font-size: 10px;
+  font-weight: 700;
+  color: var(--theme-muted);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  margin-bottom: 4px;
+}
+
+.hw-core-block {
+  border-top: 1px dashed var(--theme-border-dim);
+  padding-top: 8px;
+}
+
+.hw-core-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(110px, 1fr));
+  gap: 6px 10px;
+}
+
+.hw-core-cell {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 10px;
+  font-variant-numeric: tabular-nums;
+}
+
+.hw-core-id {
+  color: var(--theme-muted);
+  font-weight: 700;
+  min-width: 18px;
+}
+
+.hw-core-bar {
+  flex: 1 1 auto;
+  height: 8px;
+  border: 1px solid var(--theme-border-dim);
+  background-color: var(--theme-bg);
+}
+
+.hw-core-fill {
+  height: 100%;
+  transition: width 0.25s ease;
+}
+
+.hw-core-fill.is-ok {
+  background-color: var(--theme-accent);
+}
+
+.hw-core-fill.is-warn {
+  background-color: var(--theme-highlight);
+}
+
+.hw-core-fill.is-danger {
+  background-color: var(--theme-danger);
+}
+
+.hw-core-val {
+  color: var(--theme-fg);
+  font-weight: 700;
+  min-width: 28px;
+  text-align: right;
+}
+
+.hw-net-kpis {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.hw-net-health {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 4px;
 }
 
 .hw-stack {
@@ -81,7 +204,9 @@ body,
 .hw-toolbar {
   display: flex;
   flex-wrap: wrap;
-  gap: 6px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 12px;
   margin-bottom: 12px;
 }
 
@@ -169,7 +294,76 @@ body,
   color: var(--theme-highlight);
 }
 
-/* Charts */
+/* History Charts */
+.hw-history-hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1.85fr) minmax(300px, 1fr);
+  gap: 12px;
+}
+
+@media (max-width: 960px) {
+  .hw-history-hero {
+    grid-template-columns: 1fr;
+  }
+}
+
+.hw-proc-inspector {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.hw-proc-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.hw-threshold-grid {
+  display: grid;
+  grid-template-columns: 90px auto auto;
+  gap: 8px 10px;
+  align-items: center;
+}
+
+.hw-chart-hero {
+  grid-column: 1 / -1;
+}
+
+.hw-chart-card {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.hw-chart-stats {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 12px;
+  font-size: 11px;
+  color: var(--theme-muted);
+  font-variant-numeric: tabular-nums;
+  border-bottom: 1px dashed var(--theme-border-dim);
+  padding-bottom: 6px;
+}
+
+.hw-chart-stats-vals {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+}
+
+.hw-chart-stats strong {
+  color: var(--theme-fg);
+}
+
+.hw-chart-stats .hw-text-accent strong {
+  color: var(--theme-accent);
+}
+
 .hw-chart {
   width: 100%;
   min-width: 0;

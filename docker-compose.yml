@@ -10,6 +10,8 @@ services:
       - NET_RAW
       - NET_ADMIN
       - SYS_RAWIO
+    device_cgroup_rules:
+      - "b 8:* rwm"
     environment:
       PORT: "8100"
       DB_PATH: "/data/node-pulse.db"
@@ -22,7 +24,7 @@ services:
       - /mnt:/host/mnt:ro
       - /proc:/host/proc:ro
       - /sys:/host/sys:ro
-      - /dev:/dev:ro
+      - /dev:/dev
     healthcheck:
       test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:8100/api/health || exit 1"]
       interval: 30s

@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"io/fs"
 	"net/http"
+	"strconv"
 	"strings"
 	"time"
 
@@ -40,6 +41,7 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 func (s *Server) routes() {
 	s.mux.HandleFunc("GET /api/health", s.handleHealth)
 	s.mux.HandleFunc("GET /api/history", s.handleHistory)
+	s.mux.HandleFunc("GET /api/history/processes", s.handleHistoryProcesses)
 	s.mux.HandleFunc("GET /api/storage", s.handleStorage)
 	s.mux.HandleFunc("GET /api/settings", s.handleGetSettings)
 	s.mux.HandleFunc("PUT /api/settings", s.handlePutSettings)
@@ -80,6 +82,27 @@ func (s *Server) handleHistory(w http.ResponseWriter, r *http.Request) {
 		"from":    now - int64(dur.Seconds()),
 		"to":      now,
 		"samples": samples,
+	})
+}
+
+func (s *Server) handleHistoryProcesses(w http.ResponseWriter, r *http.Request) {
+	tsParam := strings.TrimSpace(r.URL.Query().Get("ts"))
+	if tsParam == "" {
+		writeError(w, http.StatusBadRequest, "ts parameter is required")
+		return
+	}
+	ts, err := strconv.ParseInt(tsParam, 10, 64)
+	if err != nil || ts <= 0 {
+		writeError(w, http.StatusBadRequest, "invalid ts parameter")
+		return
+	}
+	snap, err := s.store.QueryNearestProcessSnapshot(r.Context(), ts, 300)
+	if err != nil {
+		writeError(w, http.StatusInternalServerError, "failed to query process snapshot")
+		return
+	}
+	writeJSON(w, http.StatusOK, map[string]any{
+		"snapshot": snap,
 	})
 }
 
@@ -131,6 +154,28 @@ func (s *Server) handlePutSettings(w http.ResponseWriter, r *http.Request) {
 	}
 	if req.Language != "en" && req.Language != "it" {
 		writeError(w, http.StatusBadRequest, "language must be 'en' or 'it'")
+		return
+	}
+	if req.CPUWarn <= 0 {
+		req.CPUWarn = s.defaults.CPUWarn
+	}
+	if req.CPUDanger <= 0 {
+		req.CPUDanger = s.defaults.CPUDanger
+	}
+	if req.RAMWarn <= 0 {
+		req.RAMWarn = s.defaults.RAMWarn
+	}
+	if req.RAMDanger <= 0 {
+		req.RAMDanger = s.defaults.RAMDanger
+	}
+	if req.TempWarn <= 0 {
+		req.TempWarn = s.defaults.TempWarn
+	}
+	if req.TempDanger <= 0 {
+		req.TempDanger = s.defaults.TempDanger
+	}
+	if req.CPUWarn >= req.CPUDanger || req.RAMWarn >= req.RAMDanger || req.TempWarn >= req.TempDanger {
+		writeError(w, http.StatusBadRequest, "warn threshold must be lower than danger threshold")
 		return
 	}
 	if err := s.store.SaveSettings(r.Context(), req); err != nil {

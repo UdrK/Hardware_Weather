@@ -3,6 +3,7 @@ package storage
 import (
 	"context"
 	"database/sql"
+	"encoding/json"
 	"fmt"
 	"strconv"
 	"strings"
@@ -36,6 +37,11 @@ CREATE TABLE IF NOT EXISTS smart_status (
 CREATE TABLE IF NOT EXISTS settings (
 	key   TEXT PRIMARY KEY,
 	value TEXT NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS process_snapshots (
+	ts      INTEGER PRIMARY KEY,
+	payload TEXT    NOT NULL
 );
 `
 
@@ -244,6 +250,30 @@ func (s *SQLiteStore) GetSettings(ctx context.Context, defaults Settings) (Setti
 			}
 		case "show_smart":
 			out.ShowSmart = v == "true"
+		case "cpu_warn":
+			if f, err := strconv.ParseFloat(v, 64); err == nil && f > 0 {
+				out.CPUWarn = f
+			}
+		case "cpu_danger":
+			if f, err := strconv.ParseFloat(v, 64); err == nil && f > 0 {
+				out.CPUDanger = f
+			}
+		case "ram_warn":
+			if f, err := strconv.ParseFloat(v, 64); err == nil && f > 0 {
+				out.RAMWarn = f
+			}
+		case "ram_danger":
+			if f, err := strconv.ParseFloat(v, 64); err == nil && f > 0 {
+				out.RAMDanger = f
+			}
+		case "temp_warn":
+			if f, err := strconv.ParseFloat(v, 64); err == nil && f > 0 {
+				out.TempWarn = f
+			}
+		case "temp_danger":
+			if f, err := strconv.ParseFloat(v, 64); err == nil && f > 0 {
+				out.TempDanger = f
+			}
 		}
 	}
 	return out, rows.Err()
@@ -256,6 +286,12 @@ func (s *SQLiteStore) SaveSettings(ctx context.Context, cfg Settings) error {
 		"theme":          cfg.Theme,
 		"language":       cfg.Language,
 		"show_smart":     strconv.FormatBool(cfg.ShowSmart),
+		"cpu_warn":       strconv.FormatFloat(cfg.CPUWarn, 'f', 1, 64),
+		"cpu_danger":     strconv.FormatFloat(cfg.CPUDanger, 'f', 1, 64),
+		"ram_warn":       strconv.FormatFloat(cfg.RAMWarn, 'f', 1, 64),
+		"ram_danger":     strconv.FormatFloat(cfg.RAMDanger, 'f', 1, 64),
+		"temp_warn":      strconv.FormatFloat(cfg.TempWarn, 'f', 1, 64),
+		"temp_danger":    strconv.FormatFloat(cfg.TempDanger, 'f', 1, 64),
 	}
 	tx, err := s.db.BeginTx(ctx, nil)
 	if err != nil {
@@ -280,11 +316,47 @@ func (s *SQLiteStore) SaveSettings(ctx context.Context, cfg Settings) error {
 	return tx.Commit()
 }
 
-// PruneOlderThan deletes samples strictly older than cutoffTS.
+// InsertProcessSnapshot stores top processes for a given timestamp.
+func (s *SQLiteStore) InsertProcessSnapshot(ctx context.Context, snap ProcessSnapshot) error {
+	payload, err := json.Marshal(snap)
+	if err != nil {
+		return err
+	}
+	_, err = s.db.ExecContext(ctx, `
+		INSERT OR REPLACE INTO process_snapshots (ts, payload) VALUES (?, ?)
+	`, snap.Timestamp, string(payload))
+	return err
+}
+
+// QueryNearestProcessSnapshot returns the closest process snapshot within maxDeltaS seconds of ts.
+func (s *SQLiteStore) QueryNearestProcessSnapshot(ctx context.Context, ts int64, maxDeltaS int64) (*ProcessSnapshot, error) {
+	var raw string
+	err := s.db.QueryRowContext(ctx, `
+		SELECT payload
+		FROM process_snapshots
+		WHERE ts >= ? AND ts <= ?
+		ORDER BY ABS(ts - ?) ASC
+		LIMIT 1
+	`, ts-maxDeltaS, ts+maxDeltaS, ts).Scan(&raw)
+	if err == sql.ErrNoRows {
+		return nil, nil
+	}
+	if err != nil {
+		return nil, err
+	}
+	var snap ProcessSnapshot
+	if err := json.Unmarshal([]byte(raw), &snap); err != nil {
+		return nil, err
+	}
+	return &snap, nil
+}
+
+// PruneOlderThan deletes samples and process snapshots strictly older than cutoffTS.
 func (s *SQLiteStore) PruneOlderThan(ctx context.Context, cutoffTS int64) (int64, error) {
 	res, err := s.db.ExecContext(ctx, `DELETE FROM samples WHERE ts < ?`, cutoffTS)
 	if err != nil {
 		return 0, err
 	}
+	_, _ = s.db.ExecContext(ctx, `DELETE FROM process_snapshots WHERE ts < ?`, cutoffTS)
 	return res.RowsAffected()
 }

@@ -15,6 +15,12 @@ export const SettingsView: React.FC<{
     defaultTheme: 'cyan',
   });
   const [retention, setRetention] = useState(String(settings.retention_days));
+  const [cpuWarn, setCpuWarn] = useState(String(settings.cpu_warn ?? 65));
+  const [cpuDanger, setCpuDanger] = useState(String(settings.cpu_danger ?? 85));
+  const [ramWarn, setRamWarn] = useState(String(settings.ram_warn ?? 75));
+  const [ramDanger, setRamDanger] = useState(String(settings.ram_danger ?? 90));
+  const [tempWarn, setTempWarn] = useState(String(settings.temp_warn ?? 65));
+  const [tempDanger, setTempDanger] = useState(String(settings.temp_danger ?? 80));
   const [status, setStatus] = useState<{ ok: boolean; text: string } | null>(null);
 
   const persist = async (patch: Partial<Settings>) => {
@@ -45,6 +51,42 @@ export const SettingsView: React.FC<{
     if (days !== settings.retention_days) {
       void persist({ retention_days: days });
     }
+  };
+
+  const commitThresholds = (overrides?: Partial<Record<'cpuWarn' | 'cpuDanger' | 'ramWarn' | 'ramDanger' | 'tempWarn' | 'tempDanger', string>>) => {
+    const cw = parseFloat(overrides?.cpuWarn ?? cpuWarn);
+    const cd = parseFloat(overrides?.cpuDanger ?? cpuDanger);
+    const rw = parseFloat(overrides?.ramWarn ?? ramWarn);
+    const rd = parseFloat(overrides?.ramDanger ?? ramDanger);
+    const tw = parseFloat(overrides?.tempWarn ?? tempWarn);
+    const td = parseFloat(overrides?.tempDanger ?? tempDanger);
+    if (
+      ![cw, cd, rw, rd, tw, td].every((n) => Number.isFinite(n) && n > 0) ||
+      cw >= cd ||
+      rw >= rd ||
+      tw >= td
+    ) {
+      setStatus({ ok: false, text: t('settings.thresholdInvalid') });
+      return;
+    }
+    if (
+      cw === settings.cpu_warn &&
+      cd === settings.cpu_danger &&
+      rw === settings.ram_warn &&
+      rd === settings.ram_danger &&
+      tw === settings.temp_warn &&
+      td === settings.temp_danger
+    ) {
+      return;
+    }
+    void persist({
+      cpu_warn: cw,
+      cpu_danger: cd,
+      ram_warn: rw,
+      ram_danger: rd,
+      temp_warn: tw,
+      temp_danger: td,
+    });
   };
 
   const langs: { id: Language; label: string }[] = [
@@ -138,6 +180,73 @@ export const SettingsView: React.FC<{
             >
               OFF {!crtMode ? '●' : ''}
             </TuiButton>
+          </div>
+        </TuiPanel>
+
+        <TuiPanel title={`6. ${t('settings.thresholdsTitle')}`}>
+          <div className="hw-threshold-grid">
+            <span className="hw-muted">{t('settings.thresholdCpu')}</span>
+            <TuiInput
+              prompt="W>"
+              type="number"
+              value={cpuWarn}
+              onChange={(e) => setCpuWarn(e.target.value)}
+              onBlur={() => commitThresholds()}
+              onKeyDown={(e) => { if (e.key === 'Enter') e.currentTarget.blur(); }}
+              wrapperClassName="hw-input-num"
+            />
+            <TuiInput
+              prompt="D>"
+              type="number"
+              value={cpuDanger}
+              onChange={(e) => setCpuDanger(e.target.value)}
+              onBlur={() => commitThresholds()}
+              onKeyDown={(e) => { if (e.key === 'Enter') e.currentTarget.blur(); }}
+              wrapperClassName="hw-input-num"
+            />
+
+            <span className="hw-muted">{t('settings.thresholdRam')}</span>
+            <TuiInput
+              prompt="W>"
+              type="number"
+              value={ramWarn}
+              onChange={(e) => setRamWarn(e.target.value)}
+              onBlur={() => commitThresholds()}
+              onKeyDown={(e) => { if (e.key === 'Enter') e.currentTarget.blur(); }}
+              wrapperClassName="hw-input-num"
+            />
+            <TuiInput
+              prompt="D>"
+              type="number"
+              value={ramDanger}
+              onChange={(e) => setRamDanger(e.target.value)}
+              onBlur={() => commitThresholds()}
+              onKeyDown={(e) => { if (e.key === 'Enter') e.currentTarget.blur(); }}
+              wrapperClassName="hw-input-num"
+            />
+
+            <span className="hw-muted">{t('settings.thresholdTemp')}</span>
+            <TuiInput
+              prompt="W>"
+              type="number"
+              value={tempWarn}
+              onChange={(e) => setTempWarn(e.target.value)}
+              onBlur={() => commitThresholds()}
+              onKeyDown={(e) => { if (e.key === 'Enter') e.currentTarget.blur(); }}
+              wrapperClassName="hw-input-num"
+            />
+            <TuiInput
+              prompt="D>"
+              type="number"
+              value={tempDanger}
+              onChange={(e) => setTempDanger(e.target.value)}
+              onBlur={() => commitThresholds()}
+              onKeyDown={(e) => { if (e.key === 'Enter') e.currentTarget.blur(); }}
+              wrapperClassName="hw-input-num"
+            />
+          </div>
+          <div style={{ marginTop: '8px' }}>
+            <small className="hw-muted">{t('settings.thresholdsHint')}</small>
           </div>
         </TuiPanel>
       </div>

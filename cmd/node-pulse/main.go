@@ -45,9 +45,20 @@ func main() {
 	runSlowCollect(ctx, store, diskCol, smartCol)
 
 	go runLoop(ctx, 60*time.Second, func() {
-		samples := fastReg.CollectAll(ctx, time.Now().Unix())
+		now := time.Now().Unix()
+		samples := fastReg.CollectAll(ctx, now)
 		if err := store.InsertSamples(ctx, samples); err != nil {
 			log.Printf("insert fast samples: %v", err)
+		}
+		topCPU, topRAM, topNet := liveSampler.SampleProcesses(ctx)
+		procSnap := storage.ProcessSnapshot{
+			Timestamp: now,
+			TopCPU:    toStorageProcs(topCPU),
+			TopRAM:    toStorageProcs(topRAM),
+			TopNet:    toStorageProcs(topNet),
+		}
+		if err := store.InsertProcessSnapshot(ctx, procSnap); err != nil {
+			log.Printf("insert process snapshot: %v", err)
 		}
 	})
 
@@ -55,7 +66,18 @@ func main() {
 		runSlowCollect(ctx, store, diskCol, smartCol)
 	})
 
-	defaults := storage.Settings{RetentionDays: retDays, Theme: "crt", Language: "en", ShowSmart: true}
+	defaults := storage.Settings{
+		RetentionDays: retDays,
+		Theme:         "crt",
+		Language:      "en",
+		ShowSmart:     true,
+		CPUWarn:       65,
+		CPUDanger:     85,
+		RAMWarn:       75,
+		RAMDanger:     90,
+		TempWarn:      65,
+		TempDanger:    80,
+	}
 	go runLoop(ctx, time.Hour, func() {
 		cfg, err := store.GetSettings(ctx, defaults)
 		if err != nil {
@@ -94,6 +116,14 @@ func main() {
 	shutdownCtx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
 	defer cancel()
 	_ = httpSrv.Shutdown(shutdownCtx)
+}
+
+func toStorageProcs(items []collector.ProcessStat) []storage.ProcessEntry {
+	out := make([]storage.ProcessEntry, len(items))
+	for i, p := range items {
+		out[i] = storage.ProcessEntry{PID: p.PID, Name: p.Name, Value: p.Value}
+	}
+	return out
 }
 
 func runSlowCollect(ctx context.Context, store storage.Store, disk *collector.DiskCollector, smart *collector.SmartCollector) {

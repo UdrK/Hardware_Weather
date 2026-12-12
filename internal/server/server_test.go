@@ -7,6 +7,7 @@ import (
 	"net/http"
 	"net/http/httptest"
 	"path/filepath"
+	"strconv"
 	"testing"
 	"time"
 
@@ -26,7 +27,18 @@ func newTestServer(t *testing.T) (*Server, *storage.SQLiteStore) {
 		return collector.LiveSnapshot{Timestamp: now, CPUPercent: 10}
 	}, 2*time.Second)
 
-	defaults := storage.Settings{RetentionDays: 30, Theme: "crt", Language: "en", ShowSmart: true}
+	defaults := storage.Settings{
+		RetentionDays: 30,
+		Theme:         "crt",
+		Language:      "en",
+		ShowSmart:     true,
+		CPUWarn:       65,
+		CPUDanger:     85,
+		RAMWarn:       75,
+		RAMDanger:     90,
+		TempWarn:      65,
+		TempDanger:    80,
+	}
 	return New(store, bc, defaults, nil), store
 }
 
@@ -90,5 +102,23 @@ func TestHealthAndHistoryAndSettings(t *testing.T) {
 	_ = json.Unmarshal(rec.Body.Bytes(), &cfg)
 	if cfg.RetentionDays != 7 || cfg.Theme != "win98" || cfg.Language != "it" {
 		t.Fatalf("unexpected persisted settings: %+v", cfg)
+	}
+
+	// Process snapshot query
+	_ = store.InsertProcessSnapshot(context.Background(), storage.ProcessSnapshot{
+		Timestamp: now - 25,
+		TopCPU:    []storage.ProcessEntry{{PID: 10, Name: "node", Value: 55.2}},
+	})
+	req = httptest.NewRequest(http.MethodGet, "/api/history/processes?ts="+strconv.FormatInt(now-20, 10), nil)
+	rec = httptest.NewRecorder()
+	srv.ServeHTTP(rec, req)
+	if rec.Code != http.StatusOK {
+		t.Fatalf("history processes status=%d", rec.Code)
+	}
+	var procResp struct {
+		Snapshot *storage.ProcessSnapshot `json:"snapshot"`
+	}
+	if err := json.Unmarshal(rec.Body.Bytes(), &procResp); err != nil || procResp.Snapshot == nil || len(procResp.Snapshot.TopCPU) != 1 {
+		t.Fatalf("unexpected process snapshot response: %s", rec.Body.String())
 	}
 }

@@ -19,6 +19,12 @@ const DEFAULT_SETTINGS: Settings = {
   theme: 'crt',
   language: 'en',
   show_smart: true,
+  cpu_warn: 65,
+  cpu_danger: 85,
+  ram_warn: 75,
+  ram_danger: 90,
+  temp_warn: 65,
+  temp_danger: 80,
 };
 
 const Shell: React.FC = () => {
@@ -126,8 +132,8 @@ const Shell: React.FC = () => {
       />
 
       <main className="hw-main">
-        {tab === 'live' && <LiveDashboard snap={liveSnap} sseOnline={sseOnline} />}
-        {tab === 'history' && <HistoryCharts />}
+        {tab === 'live' && <LiveDashboard snap={liveSnap} sseOnline={sseOnline} settings={settings} />}
+        {tab === 'history' && <HistoryCharts settings={settings} />}
         {tab === 'storage' && <StorageSmart showSmart={settings.show_smart} />}
         {tab === 'settings' && (
           <SettingsView

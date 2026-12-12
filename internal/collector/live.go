@@ -18,20 +18,36 @@ type ProcessStat struct {
 	Value float64 `json:"value"` // % for CPU, bytes for RAM, bytes/s for Net
 }
 
+// TempReading represents a single thermal zone temperature reading.
+type TempReading struct {
+	Label  string  `json:"label"`
+	ValueC float64 `json:"value_c"`
+}
+
 // LiveSnapshot represents an instantaneous, non-persisted host telemetry snapshot.
 type LiveSnapshot struct {
-	Timestamp int64         `json:"ts"`
-	CPUPercent float64      `json:"cpu_percent"`
-	RAMUsed   float64       `json:"ram_used_bytes"`
-	RAMTotal  float64       `json:"ram_total_bytes"`
-	NetRxBps  float64       `json:"net_rx_bps"`
-	NetTxBps  float64       `json:"net_tx_bps"`
-	TempC     *float64      `json:"temp_c,omitempty"`
-	PowerW    *float64      `json:"power_watts,omitempty"`
-	UptimeS   float64       `json:"uptime_s"`
-	TopCPU    []ProcessStat `json:"top_cpu"`
-	TopRAM    []ProcessStat `json:"top_ram"`
-	TopNet    []ProcessStat `json:"top_net"`
+	Timestamp  int64         `json:"ts"`
+	CPUPercent float64       `json:"cpu_percent"`
+	CPUIowait  float64       `json:"cpu_iowait"`
+	CPUFreqMHz *float64      `json:"cpu_freq_mhz,omitempty"`
+	Load1      float64       `json:"load1"`
+	Load5      float64       `json:"load5"`
+	Load15     float64       `json:"load15"`
+	CPUCores   []float64     `json:"cpu_cores,omitempty"`
+	RAMUsed    float64       `json:"ram_used_bytes"`
+	RAMTotal   float64       `json:"ram_total_bytes"`
+	NetRxBps   float64       `json:"net_rx_bps"`
+	NetTxBps   float64       `json:"net_tx_bps"`
+	NetErrors  float64       `json:"net_errors"`
+	NetDrops   float64       `json:"net_drops"`
+	TempC      *float64      `json:"temp_c,omitempty"`
+	Temps      []TempReading `json:"temps,omitempty"`
+	PowerW     *float64      `json:"power_watts,omitempty"`
+	UptimeS    float64       `json:"uptime_s"`
+	Procs      int           `json:"procs"`
+	TopCPU     []ProcessStat `json:"top_cpu"`
+	TopRAM     []ProcessStat `json:"top_ram"`
+	TopNet     []ProcessStat `json:"top_net"`
 }
 
 // LiveSampler collects on-demand instantaneous metrics and top-3 processes.
@@ -69,9 +85,37 @@ func (l *LiveSampler) Sample(ctx context.Context, now int64) LiveSnapshot {
 	snap := LiveSnapshot{Timestamp: now}
 
 	if samples, err := l.cpu.Collect(ctx, now); err == nil {
+		type coreSample struct {
+			id  int
+			val float64
+		}
+		var cores []coreSample
 		for _, s := range samples {
-			if s.Metric == "cpu.total" {
+			switch s.Metric {
+			case "cpu.total":
 				snap.CPUPercent = s.Value
+			case "cpu.iowait":
+				snap.CPUIowait = s.Value
+			case "cpu.freq_mhz":
+				v := s.Value
+				snap.CPUFreqMHz = &v
+			case "cpu.load1":
+				snap.Load1 = s.Value
+			case "cpu.load5":
+				snap.Load5 = s.Value
+			case "cpu.load15":
+				snap.Load15 = s.Value
+			case "cpu.core":
+				if id, convErr := strconv.Atoi(s.Label); convErr == nil {
+					cores = append(cores, coreSample{id: id, val: s.Value})
+				}
+			}
+		}
+		if len(cores) > 0 {
+			sort.Slice(cores, func(i, j int) bool { return cores[i].id < cores[j].id })
+			snap.CPUCores = make([]float64, len(cores))
+			for i, c := range cores {
+				snap.CPUCores[i] = c.val
 			}
 		}
 	}
@@ -89,16 +133,25 @@ func (l *LiveSampler) Sample(ctx context.Context, now int64) LiveSnapshot {
 	}
 	if samples, err := l.net.Collect(ctx, now); err == nil {
 		for _, s := range samples {
-			if s.Metric == "net.rx_bps" {
+			switch s.Metric {
+			case "net.rx_bps":
 				snap.NetRxBps += s.Value
-			} else if s.Metric == "net.tx_bps" {
+			case "net.tx_bps":
 				snap.NetTxBps += s.Value
+			case "net.rx_errors", "net.tx_errors":
+				snap.NetErrors += s.Value
+			case "net.rx_drops", "net.tx_drops":
+				snap.NetDrops += s.Value
 			}
 		}
 	}
 	if samples, err := l.temp.Collect(ctx, now); err == nil && len(samples) > 0 {
 		v := samples[0].Value
 		snap.TempC = &v
+		snap.Temps = make([]TempReading, 0, len(samples))
+		for _, s := range samples {
+			snap.Temps = append(snap.Temps, TempReading{Label: s.Label, ValueC: s.Value})
+		}
 	}
 	if samples, err := l.power.Collect(ctx, now); err == nil && len(samples) > 0 {
 		v := samples[0].Value
@@ -108,6 +161,8 @@ func (l *LiveSampler) Sample(ctx context.Context, now int64) LiveSnapshot {
 		for _, s := range samples {
 			if s.Metric == "system.uptime_s" {
 				snap.UptimeS = s.Value
+			} else if s.Metric == "system.procs" {
+				snap.Procs = int(s.Value)
 			}
 		}
 	}
@@ -115,6 +170,13 @@ func (l *LiveSampler) Sample(ctx context.Context, now int64) LiveSnapshot {
 	snap.TopCPU, snap.TopRAM = l.sampleTopProcCPURAM()
 	snap.TopNet = l.sampleTopProcNet(ctx)
 	return snap
+}
+
+// SampleProcesses captures top CPU, RAM, and network processes without full telemetry.
+func (l *LiveSampler) SampleProcesses(ctx context.Context) (topCPU, topRAM, topNet []ProcessStat) {
+	topCPU, topRAM = l.sampleTopProcCPURAM()
+	topNet = l.sampleTopProcNet(ctx)
+	return topCPU, topRAM, topNet
 }
 
 func (l *LiveSampler) sampleTopProcCPURAM() (topCPU []ProcessStat, topRAM []ProcessStat) {

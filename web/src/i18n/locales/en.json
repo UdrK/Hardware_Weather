@@ -41,14 +41,24 @@
     "close": "Close dialogs / menu"
   },
   "live": {
-    "cpu": "CPU LOAD",
-    "ram": "MEMORY",
+    "cpu": "CPU TELEMETRY",
+    "ram": "MEMORY & SYSTEM",
     "network": "NETWORK I/O",
-    "power": "POWER USAGE",
+    "power": "THERMAL & POWER",
     "temp": "CPU TEMP",
     "uptime": "UPTIME",
     "rx": "RX",
     "tx": "TX",
+    "iowait": "IOWAIT",
+    "freq": "FREQ",
+    "load": "LOAD 1/5/15",
+    "procs": "PROCS",
+    "cores": "CORE MATRIX",
+    "used": "USED",
+    "free": "FREE",
+    "total": "TOTAL",
+    "netErrDrop": "ERR / DROP",
+    "liveTrace": "REALTIME TRACE",
     "topCpu": "TOP 3 PROCESSES // CPU",
     "topRam": "TOP 3 PROCESSES // RAM",
     "topNet": "TOP 3 PROCESSES // NET",
@@ -66,11 +76,19 @@
     "cpuTotal": "CPU TOTAL & IOWAIT (%)",
     "cpuLoad": "LOAD AVERAGE (1M / 5M / 15M)",
     "cpuFreq": "CPU FREQUENCY (MHZ)",
-    "ramUsage": "RAM USED & FREE (MB)",
+    "ramUsage": "RAM USED & FREE (GB)",
     "temperature": "TEMPERATURE (C)",
     "networkTraffic": "NETWORK RX / TX (KB/S)",
     "powerUsage": "POWER USAGE (W)",
-    "noData": "NO HISTORICAL SAMPLES YET"
+    "noData": "NO HISTORICAL SAMPLES YET",
+    "procInspectorTitle": "PROCESS SNAPSHOT",
+    "procClickHint": "Click any chart point to inspect running processes at that timestamp.",
+    "procNoSnapshot": "No process snapshot recorded near this timestamp.",
+    "procSource": "SOURCE",
+    "alertTitle": "THRESHOLD ALERT",
+    "viewOverview": "OVERVIEW",
+    "viewDetail": "DETAIL",
+    "inspectBtn": "DETAIL"
   },
   "storage": {
     "disksTitle": "FILESYSTEMS",
@@ -97,6 +115,12 @@
     "langEn": "ENGLISH",
     "langIt": "ITALIANO",
     "showSmartLabel": "SHOW S.M.A.R.T. HEALTH SECTION",
-    "crtLabel": "CRT SCANLINES"
+    "crtLabel": "CRT SCANLINES",
+    "thresholdsTitle": "ALERT THRESHOLDS (WARN / DANGER)",
+    "thresholdCpu": "CPU (%)",
+    "thresholdRam": "RAM (%)",
+    "thresholdTemp": "TEMP (°C)",
+    "thresholdsHint": "Used by LIVE bars, HISTORY charts, and alert banners.",
+    "thresholdInvalid": "INVALID THRESHOLDS (WARN MUST BE < DANGER)"
   }
 }
